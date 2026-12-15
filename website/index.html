@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en" data-site-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diurn — The Local-First, Open-Source Calendar for macOS &amp; Windows</title>
+    <meta name="description" content="Fast, encrypted, keyboard-first open-source calendar for macOS & Windows. Sub-millisecond offline NLP, Google + Outlook M365 + iCloud sync, private Busy Mirroring, and zero subscriptions." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M20 18h13c9.5 0 15 5.5 15 14s-5.5 14-15 14H20V18zm9 8v12h4c4.2 0 6.5-2.2 6.5-6s-2.3-6-6.5-6h-4z' fill='white'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="scrollProgress" class="scroll-progress" aria-hidden="true"></div>
+    <div class="aurora-bg" aria-hidden="true">
+      <div class="aurora-orb orb-1"></div>
+      <div class="aurora-orb orb-2"></div>
+      <div class="aurora-orb orb-3"></div>
+    </div>
+    <div class="grid-mesh" aria-hidden="true"></div>
+
+    <!-- FLOATING GLASS NAVBAR -->
+    <div class="nav-wrap">
+      <nav class="navbar" aria-label="Main navigation">
+        <a href="#" class="nav-brand">
+          <span class="logo-mark">D</span>
+          <span>Diurn</span>
+        </a>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#speed">Benchmarks</a>
+          <a href="#compare">Compare</a>
+          <a href="#download">Download</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="nav-actions">
+          <button id="themeToggle" class="cta-btn cta-ghost cta-sm" aria-label="Toggle theme">☀️ Light</button>
+          <a href="https://github.com/jokarsv1/diurn" target="_blank" rel="noopener" class="cta-btn cta-ghost cta-sm">★ GitHub</a>
+          <a href="#download" class="cta-btn cta-primary cta-sm">Download Free</a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- HERO + SCROLL-TILTED LIVE INTERACTIVE APP SHOWCASE -->
+    <header class="hero">
+      <div class="container">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          <span>v0.1.0 Open Source · MIT Core · macOS &amp; Windows</span>
+        </div>
+        <h1>Your calendar, finally unsubscribed.</h1>
+        <p class="hero-sub">
+          Local-first, encrypted, Rust-powered calendar built for speed freaks.
+          <strong>&lt;1ms offline natural language</strong>, direct Google + Outlook M365 + iCloud sync,
+          and private Busy Mirroring — with <strong>zero cloud servers</strong> and <strong>$0/yr</strong> subscriptions.
+        </p>
+        <div class="hero-ctas">
+          <a id="heroDownloadBtn" href="#download" class="cta-btn cta-primary">Download Free (macOS &amp; Windows) →</a>
+          <a href="https://github.com/jokarsv1/diurn" target="_blank" rel="noopener" class="cta-btn cta-ghost">Inspect Source on GitHub</a>
+        </div>
+        <div class="hero-meta">
+          Rust + Tauri 2 + SQLite/FTS5 · Zero telemetry · Keys stay in OS Keychain
+        </div>
+
+        <!-- LIVE TRY-IT DESKTOP WINDOW WITH SCROLL-LINKED 3D PERSPECTIVE -->
+        <div class="stage-wrap">
+          <div id="heroWindow" class="app-window">
+            <div class="win-bar">
+              <div class="traffic-lights">
+                <span class="tl-r"></span><span class="tl-y"></span><span class="tl-g"></span>
+              </div>
+              <div style="font-size:12px;font-weight:700;color:var(--ink-2);font-family:var(--font-mono);">
+                Diurn Desktop · Try typing an event live ↓
+              </div>
+              <div id="demoLatency" style="font-size:11.5px;color:var(--mint);font-family:var(--font-mono);font-weight:700;">
+                0.49ms · offline
+              </div>
+            </div>
+
+            <div class="live-demo-bar">
+              <div class="demo-input-box">
+                <span style="font-size:16px;">⚡</span>
+                <input
+                  id="demoNlpInput"
+                  class="demo-input"
+                  aria-label="Try Diurn offline NLP parser"
+                  value="Sync with Priya Thu 3pm-4pm on Zoom /Work remind 10m"
+                />
+                <button id="demoAddBtn" class="cta-btn cta-primary cta-sm">Add to Grid ↵</button>
+              </div>
+              <div id="demoTokens" class="demo-tokens"></div>
+              <div class="preset-row">
+                <button class="preset-chip" data-phrase="Coffee with Arjun tmrw half past 4 /Personal">✨ Indian English idiom</button>
+                <button class="preset-chip" data-phrase="Deep Work Fri 10am-12pm /Focus">🧠 Deep work block</button>
+                <button class="preset-chip" data-phrase="todo: ship landing page Fri 5pm /Work">☑ Quick task</button>
+              </div>
+            </div>
+
+            <div class="demo-grid">
+              <div id="day-0" class="demo-day">
+                <div class="demo-day-head"><span>Mon 14</span><span>☀️ 27°</span></div>
+                <div class="demo-ev"><strong>⚡ Sprint Kickoff</strong><span>10:00 AM · Meet</span></div>
+              </div>
+              <div id="day-1" class="demo-day">
+                <div class="demo-day-head today"><span>Tue 15 · TODAY</span><span>⛅ 26°</span></div>
+                <div class="demo-ev amber"><strong>🧠 Deep Work: Rust Core</strong><span>10:30 AM · 2h</span></div>
+                <div class="demo-ev"><strong>🚀 Arch Review</strong><span>3:00 PM · Zoom</span></div>
+                <div class="demo-ev teal"><strong>🦷 Dentist</strong><span>6:30 PM · iCloud</span></div>
+                <div class="demo-ev mirror"><strong>🔒 Personal — Busy</strong><span>6:30 PM · Mirrored</span></div>
+              </div>
+              <div id="day-2" class="demo-day">
+                <div class="demo-day-head"><span>Wed 16</span><span>☀️ 28°</span></div>
+                <div class="demo-ev pink"><strong>🎯 Client Sync w/ Elena</strong><span>11:00 AM · Teams</span></div>
+              </div>
+              <div id="day-3" class="demo-day">
+                <div class="demo-day-head"><span>Thu 17</span><span>🌦 24°</span></div>
+              </div>
+              <div id="day-4" class="demo-day">
+                <div class="demo-day-head"><span>Fri 18</span><span>☀️ 27°</span></div>
+                <div class="demo-ev amber"><strong>✨ Founder Demo</strong><span>4:00 PM · Zoom</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- KINETIC MARQUEE -->
+    <div class="marquee-wrap" aria-hidden="true">
+      <div class="marquee-track">
+        <span class="marquee-item">⚡ 0.49ms Offline NLP</span>
+        <span class="marquee-item">🔒 SQLCipher Encrypted</span>
+        <span class="marquee-item">🛡️ Private Busy Mirroring</span>
+        <span class="marquee-item">📅 Google + Outlook M365 + iCloud</span>
+        <span class="marquee-item">🧠 BYO-AI (Off by Default)</span>
+        <span class="marquee-item">🍏 macOS + 🪟 Windows</span>
+        <span class="marquee-item">⌨️ Cmd/Ctrl+K Command Palette</span>
+        <span class="marquee-item">💎 100% MIT Open Source</span>
+        <!-- duplicate for seamless infinite loop -->
+        <span class="marquee-item">⚡ 0.49ms Offline NLP</span>
+        <span class="marquee-item">🔒 SQLCipher Encrypted</span>
+        <span class="marquee-item">🛡️ Private Busy Mirroring</span>
+        <span class="marquee-item">📅 Google + Outlook M365 + iCloud</span>
+        <span class="marquee-item">🧠 BYO-AI (Off by Default)</span>
+        <span class="marquee-item">🍏 macOS + 🪟 Windows</span>
+        <span class="marquee-item">⌨️ Cmd/Ctrl+K Command Palette</span>
+        <span class="marquee-item">💎 100% MIT Open Source</span>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE BENTO FEATURES -->
+    <section id="features">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-kicker">Crafted for power users</div>
+          <h2 class="section-title">Everything you pay $57–$180/yr for.<br />Running locally on your metal.</h2>
+          <p class="section-sub">
+            Zero founder servers. Zero subscription guilt. Built on a pure Rust time, sync, and NLP engine tested against 100,000 events and hostile DST transitions.
+          </p>
+        </div>
+
+        <div class="bento">
+          <!-- CARD 1: BUSY MIRRORING -->
+          <div class="bento-card span-7 reveal">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <h3>🛡️ Private Cross-Calendar Busy Mirroring</h3>
+              <button id="mirrorToggleBtn" class="switch-pill">🛡️ Mirroring ON</button>
+            </div>
+            <p>
+              Keep personal appointments off your coworkers' radar without getting double-booked. Diurn creates private shadow blocks locally with built-in ping-pong loop guards.
+            </p>
+            <div class="mirror-demo">
+              <div class="mirror-box">
+                <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:6px;">PERSONAL (iCLOUD)</div>
+                <div class="demo-ev teal"><strong>🦷 Dentist Root Canal</strong><span>6:30 – 7:30 PM · Koramangala</span></div>
+              </div>
+              <div style="font-size:20px;font-weight:800;color:#818cf8;text-align:center;">→</div>
+              <div id="mirrorTargetCard" class="mirror-box">
+                <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:6px;">WORK (GOOGLE)</div>
+                <div class="demo-ev mirror"><strong>🔒 Personal — Busy</strong><span>6:30 – 7:30 PM · Title Hidden</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: VERIFIED BENCHMARKS -->
+          <div id="speed" class="bento-card span-5 reveal">
+            <h3>🚀 Verified on 100,000 Events</h3>
+            <p>Every performance budget is enforced automatically in CI across 10 years of seeded events.</p>
+            <div class="stat-grid">
+              <div class="stat-tile">
+                <div class="stat-num" data-target="0.49" data-decimals="2" data-suffix="ms">0.49ms</div>
+                <div class="stat-label">Offline NLP Parse</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-num" data-target="0.78" data-decimals="2" data-suffix="ms">0.78ms</div>
+                <div class="stat-label">100k FTS5 Search</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-num" data-target="100" data-decimals="0" data-suffix="%">100%</div>
+                <div class="stat-label">520-Phrase Golden NLP</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-num" data-target="0" data-decimals="0" data-suffix="$">0$</div>
+                <div class="stat-label">Cloud Server Cost</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 3: TOP 3 DIRECT SYNC -->
+          <div class="bento-card span-6 reveal">
+            <h3>🔄 Top 3 Providers. Direct From Your Device.</h3>
+            <p>
+              <strong>Google Calendar</strong> (REST v3 <code>syncToken</code> + BYO OAuth Client ID),
+              <strong>Microsoft 365 / Outlook</strong> (Graph <code>delta</code> with infinite-loop guard, zero legacy EWS), and
+              <strong>Apple iCloud / CalDAV</strong> (RFC 4791/6578 + EventKit). Offline edits queue atomically and auto-merge cleanly.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+              <span class="tok-pill">Google REST v3</span>
+              <span class="tok-pill pink">Microsoft Graph Delta</span>
+              <span class="tok-pill mint">iCloud &amp; CalDAV</span>
+              <span class="tok-pill amber">3-Way Merge + Conflict UI</span>
+            </div>
+          </div>
+
+          <!-- CARD 4: BYO-AI -->
+          <div class="bento-card span-6 reveal">
+            <h3>🧠 Bring Your Own AI (Off by Default)</h3>
+            <p>
+              Core features — including natural-language entry — work 100% offline with zero AI. Want optional fallback? Plug in Ollama, LM Studio, or your own key.
+            </p>
+            <div class="cli-tabs" style="margin-top:4px;flex-wrap:wrap;">
+              <button class="cli-tab active" data-ai-choice="Off">Off (Default)</button>
+              <button class="cli-tab" data-ai-choice="Ollama">Ollama (Local)</button>
+              <button class="cli-tab" data-ai-choice="Claude">Claude</button>
+              <button class="cli-tab" data-ai-choice="OpenAI">OpenAI</button>
+              <button class="cli-tab" data-ai-choice="Gemini">Gemini</button>
+            </div>
+            <div id="aiPrivacyStatus" style="font-size:12.5px;color:var(--mint);font-weight:600;margin-top:4px;">
+              🔒 0 bytes leave your device. Full calendar &amp; 520-phrase NLP work 100% offline.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPETITOR COMPARISON -->
+    <section id="compare">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-kicker">Honest comparison</div>
+          <h2 class="section-title">Why power users switch to Diurn.</h2>
+        </div>
+
+        <div class="table-wrap reveal">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th class="hi">Diurn (v0.1)</th>
+                <th>Fantastical</th>
+                <th>Notion Calendar</th>
+                <th>Morgen</th>
+                <th>BusyCal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Core Price</td>
+                <td class="hi">$0 · MIT Open Source</td>
+                <td>~$57/yr</td>
+                <td>Free (cloud)</td>
+                <td>$180/yr</td>
+                <td>$50 + renewal</td>
+              </tr>
+              <tr>
+                <td>100% Local-First Offline DB</td>
+                <td class="hi">✓ Encrypted SQLite</td>
+                <td>Partial</td>
+                <td>✕ Weak offline</td>
+                <td>Partial</td>
+                <td>✓</td>
+              </tr>
+              <tr>
+                <td>Offline Natural-Language Parser</td>
+                <td class="hi">✓ 0.49ms (US/UK/IN)</td>
+                <td>✓ Best-in-class</td>
+                <td>✕ Minimal</td>
+                <td>Basic</td>
+                <td>✓ Good</td>
+              </tr>
+              <tr>
+                <td>macOS + Windows Native Feel</td>
+                <td class="hi">✓ Tauri 2 (Rust)</td>
+                <td>Windows lagging</td>
+                <td>Electron</td>
+                <td>Electron</td>
+                <td>✕ Apple only</td>
+              </tr>
+              <tr>
+                <td>Private Cross-Account Busy Mirroring</td>
+                <td class="hi">✓ Local + Loop Guard</td>
+                <td>Paid tier</td>
+                <td>Manual</td>
+                <td>Paid tier</td>
+                <td>✕</td>
+              </tr>
+              <tr>
+                <td>Zero Founder Servers &amp; BYO-AI</td>
+                <td class="hi">✓ 100% Direct</td>
+                <td>✕ Hosted cloud</td>
+                <td>✕ Hosted cloud</td>
+                <td>✕ Hosted cloud</td>
+                <td>Partial</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD HUB -->
+    <section id="download">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-kicker">Get Diurn</div>
+          <h2 class="section-title">Download for macOS &amp; Windows.</h2>
+          <p class="section-sub">
+            Open source under MIT. Grab a pre-built release from GitHub Releases or compile locally in 2 minutes.
+          </p>
+        </div>
+
+        <div class="download-grid reveal">
+          <div id="dl-mac-arm" class="dl-card">
+            <span class="rec-tag">macOS · Apple Silicon</span>
+            <h3>macOS (M1 / M2 / M3 / M4)</h3>
+            <p style="font-size:13.5px;color:var(--ink-2);">Universal native `.dmg` with macOS Keychain, Menu Bar countdown, and EventKit.</p>
+            <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener" class="cta-btn cta-primary" style="justify-content:center;margin-top:auto;">
+              Download .dmg (ARM64) →
+            </a>
+          </div>
+
+          <div id="dl-win" class="dl-card">
+            <span class="rec-tag" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);">Windows 11 / 10</span>
+            <h3>Windows (x64 &amp; ARM64)</h3>
+            <p style="font-size:13.5px;color:var(--ink-2);">Crisp NSIS/MSI installer with Windows Credential Manager, System Tray, and WebView2.</p>
+            <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener" class="cta-btn cta-primary" style="justify-content:center;margin-top:auto;">
+              Download .exe Installer →
+            </a>
+          </div>
+
+          <div class="dl-card">
+            <span class="rec-tag" style="background:linear-gradient(135deg,#10b981,#0d9488);">macOS Intel &amp; Source</span>
+            <h3>Intel Mac / Build From Source</h3>
+            <p style="font-size:13.5px;color:var(--ink-2);">Audit every line of Rust &amp; TypeScript yourself. Zero copyleft dependencies.</p>
+            <a href="https://github.com/jokarsv1/diurn" target="_blank" rel="noopener" class="cta-btn cta-ghost" style="justify-content:center;margin-top:auto;">
+              View GitHub Repo →
+            </a>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <div class="cli-tabs">
+            <button class="cli-tab active" data-cli="brew">Homebrew (macOS)</button>
+            <button class="cli-tab" data-cli="winget">Winget (Windows)</button>
+            <button class="cli-tab" data-cli="source">Build from Source</button>
+          </div>
+          <div class="code-bar">
+            <code id="cliCmdText">brew install --cask diurn</code>
+            <button id="cliCopyBtn" class="cta-btn cta-ghost cta-sm">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-kicker">Questions</div>
+          <h2 class="section-title">Zero fluff. Straight answers.</h2>
+        </div>
+
+        <div class="faq-list reveal">
+          <div class="faq-item open">
+            <button class="faq-q"><span>How does Diurn sync without any Diurn servers?</span><span>+</span></button>
+            <div class="faq-a">
+              Diurn talks directly from your Mac or Windows PC to Google Calendar, Microsoft Graph, and Apple iCloud CalDAV using OAuth PKCE or app-specific passwords stored solely in your OS Keychain. There is no middleman server reading or storing your schedule.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q"><span>Does natural-language scheduling require an AI API key?</span><span>+</span></button>
+            <div class="faq-a">
+              Never. Diurn's built-in Rust parser runs 100% offline in under 0.5 ms with a 100% pass rate on our 520-phrase test suite (including US, UK, and Indian English idioms). BYO-AI is completely optional and turned off by default.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q"><span>What happens if I edit the same event offline on my Mac and Windows PC?</span><span>+</span></button>
+            <div class="faq-a">
+              Non-overlapping edits (e.g., changing the location on Mac and title on Windows) auto-merge cleanly via 3-way field merge. True same-field conflicts are surfaced side-by-side so you choose which version wins — zero silent overwrites, zero lost events.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q"><span>How does Diurn stay free and open source?</span><span>+</span></button>
+            <div class="faq-a">
+              The entire core calendar, offline NLP, Top-3 sync, and task time-blocking are MIT open source forever. Because we run zero user servers, our hosting cost is near zero; an optional offline-verified one-time Pro pack funds ongoing development.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="logo-mark" style="width:24px;height:24px;font-size:12px;">D</span>
+          <strong>Diurn</strong> · MIT Licensed Local-First Calendar
+        </div>
+        <div style="display:flex;gap:18px;">
+          <a href="https://github.com/jokarsv1/diurn" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/jokarsv1/diurn/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

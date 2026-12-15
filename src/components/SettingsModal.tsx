@@ -1,0 +1,352 @@
+import { useState } from 'react';
+import type {
+  AccentVibe,
+  AiConfigState,
+  AiProviderChoice,
+  DensityMode,
+  ProviderConnection,
+  ThemeMode,
+  WeekSpan,
+} from '../lib/types';
+
+interface SettingsModalProps {
+  providers: ProviderConnection[];
+  mirroringEnabled: boolean;
+  lastMirroredLabel: string;
+  aiConfig: AiConfigState;
+  theme: ThemeMode;
+  vibe: AccentVibe;
+  density: DensityMode;
+  weekSpan: WeekSpan;
+  onToggleProvider: (id: ProviderConnection['id']) => void;
+  onSaveByoClientId: (id: ProviderConnection['id'], clientId: string) => void;
+  onToggleMirroring: (enabled: boolean) => void;
+  onRunMirrorNow: () => void;
+  onUpdateAiConfig: (next: AiConfigState) => void;
+  onChangeTheme: (t: ThemeMode) => void;
+  onChangeVibe: (v: AccentVibe) => void;
+  onChangeDensity: (d: DensityMode) => void;
+  onChangeWeekSpan: (w: WeekSpan) => void;
+  onSimulateConflict: () => void;
+  onReplayOnboarding: () => void;
+  onClose: () => void;
+}
+
+const AI_OPTIONS: Array<{ id: AiProviderChoice; label: string; endpoint: string; model: string }> = [
+  { id: 'disabled', label: 'Off — 100% Deterministic Local (Default)', endpoint: '', model: '' },
+  { id: 'ollama', label: 'Ollama (Local GPU/CPU)', endpoint: 'http://127.0.0.1:11434/v1', model: 'llama3.2' },
+  { id: 'lm_studio', label: 'LM Studio (Local)', endpoint: 'http://127.0.0.1:1234/v1', model: 'local-model' },
+  { id: 'openai', label: 'OpenAI (BYO Key)', endpoint: 'https://api.openai.com/v1', model: 'gpt-4.1-mini' },
+  { id: 'anthropic', label: 'Anthropic Claude (BYO Key)', endpoint: 'https://api.anthropic.com/v1', model: 'claude-3-7-sonnet-latest' },
+  { id: 'gemini', label: 'Google Gemini (BYO Key)', endpoint: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.5-flash' },
+  { id: 'openrouter', label: 'OpenRouter (BYO Key)', endpoint: 'https://openrouter.ai/api/v1', model: 'anthropic/claude-3.7-sonnet' },
+];
+
+export function SettingsModal({
+  providers,
+  mirroringEnabled,
+  lastMirroredLabel,
+  aiConfig,
+  theme,
+  vibe,
+  density,
+  weekSpan,
+  onToggleProvider,
+  onSaveByoClientId,
+  onToggleMirroring,
+  onRunMirrorNow,
+  onUpdateAiConfig,
+  onChangeTheme,
+  onChangeVibe,
+  onChangeDensity,
+  onChangeWeekSpan,
+  onSimulateConflict,
+  onReplayOnboarding,
+  onClose,
+}: SettingsModalProps) {
+  const [tab, setTab] = useState<'accounts' | 'mirroring' | 'ai' | 'vibe'>('accounts');
+  const [byoClientDraft, setByoClientDraft] = useState(
+    providers.find((p) => p.id === 'google')?.byoClientId ?? ''
+  );
+  const [apiKeyDraft, setApiKeyDraft] = useState('');
+
+  return (
+    <div className="backdrop" onClick={onClose}>
+      <div
+        className="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Settings"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div
+          style={{
+            padding: '15px 20px',
+            borderBottom: '1px solid var(--border-hairline)',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <span className="brand-mark">D</span>
+            <strong style={{ fontFamily: 'var(--font-display)', fontSize: 16 }}>
+              Diurn Settings
+            </strong>
+          </div>
+          <button className="btn" aria-label="Close Settings" onClick={onClose}>
+            ✕
+          </button>
+        </div>
+
+        <div style={{ padding: '10px 20px', borderBottom: '1px solid var(--border-hairline)' }}>
+          <div className="seg" role="tablist" aria-label="Settings Sections">
+            <button role="tab" aria-selected={tab === 'accounts'} className={tab === 'accounts' ? 'active' : ''} onClick={() => setTab('accounts')}>
+              Top 3 Accounts
+            </button>
+            <button role="tab" aria-selected={tab === 'mirroring'} className={tab === 'mirroring' ? 'active' : ''} onClick={() => setTab('mirroring')}>
+              Busy Mirroring
+            </button>
+            <button role="tab" aria-selected={tab === 'ai'} className={tab === 'ai' ? 'active' : ''} onClick={() => setTab('ai')}>
+              BYO-AI
+            </button>
+            <button role="tab" aria-selected={tab === 'vibe'} className={tab === 'vibe' ? 'active' : ''} onClick={() => setTab('vibe')}>
+              Vibe &amp; Layout
+            </button>
+          </div>
+        </div>
+
+        <div style={{ padding: '18px 20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 13 }}>
+          {tab === 'accounts' && (
+            <>
+              <div className="section-label">Direct Local-First Sync · OS Keychain Only</div>
+              {providers.map((p) => (
+                <div key={p.id} className={`provider-card ${p.connected ? 'connected' : ''}`}>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 700 }}>{p.name}</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>{p.subtitle}</div>
+                    {p.byoClientId && (
+                      <div style={{ fontSize: 11, color: 'var(--status-success)', marginTop: 3 }}>
+                        ✓ BYO Client ID active ({p.byoClientId.slice(0, 18)}…)
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    className={`btn ${p.connected ? 'btn-outline' : 'btn-primary'}`}
+                    onClick={() => onToggleProvider(p.id)}
+                  >
+                    {p.connected ? 'Disconnect' : 'Connect'}
+                  </button>
+                </div>
+              ))}
+
+              <div className="provider-card" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+                <div style={{ fontWeight: 700, fontSize: 12.5 }}>
+                  Google Cloud BYO OAuth Client ID (Bypass Shared Quota Caps)
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    className="field-input"
+                    value={byoClientDraft}
+                    onChange={(e) => setByoClientDraft(e.target.value)}
+                    placeholder="your-client-id.apps.googleusercontent.com"
+                  />
+                  <button
+                    className="btn btn-primary"
+                    onClick={() => onSaveByoClientId('google', byoClientDraft.trim())}
+                  >
+                    Save to Keychain
+                  </button>
+                </div>
+              </div>
+
+              <div className="provider-card">
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 12.5 }}>Sync Conflict QA Drill</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
+                    Test 2-device concurrent offline conflict resolution UI
+                  </div>
+                </div>
+                <button className="btn btn-outline" onClick={onSimulateConflict}>
+                  Simulate Conflict
+                </button>
+              </div>
+            </>
+          )}
+
+          {tab === 'mirroring' && (
+            <>
+              <div className="provider-card connected">
+                <div>
+                  <div style={{ fontWeight: 700 }}>Personal (iCloud) → Work (Google)</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
+                    Privacy mode: &ldquo;Personal — Busy&rdquo; · Loop guard active · {lastMirroredLabel}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  <button className="btn btn-outline" onClick={onRunMirrorNow}>
+                    Mirror Now
+                  </button>
+                  <input
+                    type="checkbox"
+                    aria-label="Enable busy mirroring"
+                    checked={mirroringEnabled}
+                    onChange={(e) => onToggleMirroring(e.target.checked)}
+                  />
+                </div>
+              </div>
+              <div className="provider-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
+                <div className="section-label" style={{ marginBottom: 0 }}>Live Privacy Preview</div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12.5 }}>
+                  <span className="chip teal">🦷 Dentist Appointment (6:30 PM)</span>
+                  <span>→</span>
+                  <span className="chip">🔒 Personal — Busy (6:30 PM)</span>
+                </div>
+                <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                  Runs locally while your Mac or Windows PC is awake — zero cloud relay needed.
+                </div>
+              </div>
+            </>
+          )}
+
+          {tab === 'ai' && (
+            <>
+              <div className="section-label">Optional BYO-AI Fallback · Prompt v1.0.0</div>
+              <div className="provider-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
+                <label style={{ fontSize: 12, fontWeight: 700 }}>
+                  Provider
+                  <select
+                    className="field-input"
+                    style={{ marginTop: 4 }}
+                    value={aiConfig.provider}
+                    onChange={(e) => {
+                      const chosen = AI_OPTIONS.find((o) => o.id === e.target.value) ?? AI_OPTIONS[0]!;
+                      onUpdateAiConfig({
+                        ...aiConfig,
+                        provider: chosen.id,
+                        endpoint: chosen.endpoint,
+                        model: chosen.model,
+                      });
+                    }}
+                  >
+                    {AI_OPTIONS.map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                {aiConfig.provider !== 'disabled' && (
+                  <>
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                      <label style={{ fontSize: 11.5, fontWeight: 600 }}>
+                        Endpoint
+                        <input
+                          className="field-input"
+                          style={{ marginTop: 4 }}
+                          value={aiConfig.endpoint}
+                          onChange={(e) => onUpdateAiConfig({ ...aiConfig, endpoint: e.target.value })}
+                        />
+                      </label>
+                      <label style={{ fontSize: 11.5, fontWeight: 600 }}>
+                        Model
+                        <input
+                          className="field-input"
+                          style={{ marginTop: 4 }}
+                          value={aiConfig.model}
+                          onChange={(e) => onUpdateAiConfig({ ...aiConfig, model: e.target.value })}
+                        />
+                      </label>
+                    </div>
+                    {aiConfig.provider !== 'ollama' && aiConfig.provider !== 'lm_studio' && (
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        <input
+                          type="password"
+                          className="field-input"
+                          value={apiKeyDraft}
+                          onChange={(e) => setApiKeyDraft(e.target.value)}
+                          placeholder="Paste API key (stored exclusively in OS Keychain)"
+                        />
+                        <button
+                          className="btn btn-primary"
+                          onClick={() => {
+                            if (apiKeyDraft.trim()) {
+                              onUpdateAiConfig({ ...aiConfig, apiKeySet: true });
+                              setApiKeyDraft('');
+                            }
+                          }}
+                        >
+                          Store Key
+                        </button>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            </>
+          )}
+
+          {tab === 'vibe' && (
+            <>
+              <div className="provider-card">
+                <div>
+                  <div style={{ fontWeight: 700 }}>Theme Mode</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>Midnight Neon or Daybreak Pop</div>
+                </div>
+                <div className="seg">
+                  <button className={theme === 'dark' ? 'active' : ''} onClick={() => onChangeTheme('dark')}>Dark</button>
+                  <button className={theme === 'light' ? 'active' : ''} onClick={() => onChangeTheme('light')}>Light</button>
+                </div>
+              </div>
+
+              <div className="provider-card">
+                <div>
+                  <div style={{ fontWeight: 700 }}>Accent Vibe</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>Expressive chrome with WCAG 2.2 AA contrast</div>
+                </div>
+                <div className="seg">
+                  {(['indigo', 'lime', 'coral', 'berry'] as AccentVibe[]).map((v) => (
+                    <button key={v} className={vibe === v ? 'active' : ''} onClick={() => onChangeVibe(v)}>
+                      {v[0]!.toUpperCase() + v.slice(1)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="provider-card">
+                <div>
+                  <div style={{ fontWeight: 700 }}>Density &amp; Week Span</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>Comfortable or Compact grid; 3, 5, or 7 columns</div>
+                </div>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <div className="seg">
+                    <button className={density === 'comfortable' ? 'active' : ''} onClick={() => onChangeDensity('comfortable')}>Comfy</button>
+                    <button className={density === 'compact' ? 'active' : ''} onClick={() => onChangeDensity('compact')}>Compact</button>
+                  </div>
+                  <div className="seg">
+                    {([3, 5, 7] as WeekSpan[]).map((w) => (
+                      <button key={w} className={weekSpan === w ? 'active' : ''} onClick={() => onChangeWeekSpan(w)}>
+                        {w}d
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="provider-card">
+                <div>
+                  <div style={{ fontWeight: 700 }}>First-Run Experience</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>Replay the 3-step onboarding flow anytime</div>
+                </div>
+                <button className="btn btn-outline" onClick={onReplayOnboarding}>
+                  Replay Onboarding ✨
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

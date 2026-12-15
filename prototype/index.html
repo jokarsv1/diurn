@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-density="comfortable">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Diurn — Interactive UI Prototype (Phase 3)</title>
+<style>
+  :root {
+    --bg-canvas: #FFFFFF;
+    --bg-surface: #F7F8FA;
+    --bg-elevated: #FFFFFF;
+    --bg-hover: #EEF0F4;
+    --bg-active: #E4E8F0;
+    --border-hairline: #E6E8EE;
+    --border-subtle: #D5D9E2;
+    --ink-primary: #14171F;
+    --ink-secondary: #525A6B;
+    --ink-muted: #7A8294;
+    --accent-primary: #2563EB;
+    --accent-primary-tint: #EFF6FF;
+    --accent-now: #E5484D;
+    --status-success: #15803D;
+    --status-warn: #B45309;
+    --status-warn-bg: #FEF3C7;
+    --status-danger: #DC2626;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 10px 28px rgba(0,0,0,0.12), 0 0 0 1px var(--border-subtle);
+    --shadow-lg: 0 24px 60px rgba(0,0,0,0.22), 0 0 0 1px var(--border-subtle);
+    --hour-h: 56px;
+    --chip-pad: 4px 7px;
+    --row-h: 30px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Inter, sans-serif;
+    --font-mono: "SF Mono", "Cascadia Code", ui-monospace, monospace;
+    /* Color-blind-safe Okabe-Ito inspired calendar tokens */
+    --cal-cobalt-bar: #2563EB; --cal-cobalt-bg: #EFF6FF; --cal-cobalt-ink: #1E3A8A;
+    --cal-teal-bar: #0D9488; --cal-teal-bg: #F0FDFA; --cal-teal-ink: #134E4A;
+    --cal-vermilion-bar: #D94E28; --cal-vermilion-bg: #FFF2ED; --cal-vermilion-ink: #7C2D12;
+    --cal-amber-bar: #CA8A04; --cal-amber-bg: #FEFCE8; --cal-amber-ink: #713F12;
+    --cal-plum-bar: #9333EA; --cal-plum-bg: #FAF5FF; --cal-plum-ink: #581C87;
+    --cal-slate-bar: #64748B; --cal-slate-bg: #F1F5F9; --cal-slate-ink: #334155;
+  }
+  [data-theme="dark"] {
+    --bg-canvas: #111317;
+    --bg-surface: #171A20;
+    --bg-elevated: #1E222A;
+    --bg-hover: #262B35;
+    --bg-active: #2F3643;
+    --border-hairline: #262A33;
+    --border-subtle: #343A46;
+    --ink-primary: #F2F4F8;
+    --ink-secondary: #9CA4B5;
+    --ink-muted: #6E7789;
+    --accent-primary: #5B8DEF;
+    --accent-primary-tint: rgba(91,141,239,0.16);
+    --accent-now: #FF6369;
+    --status-success: #3DD68C;
+    --status-warn: #F5A623;
+    --status-warn-bg: rgba(245,166,35,0.16);
+    --status-danger: #F87171;
+    --cal-cobalt-bg: rgba(59,130,246,0.20); --cal-cobalt-ink: #BFDBFE;
+    --cal-teal-bg: rgba(20,184,166,0.20); --cal-teal-ink: #99F6E4;
+    --cal-vermilion-bg: rgba(234,88,12,0.22); --cal-vermilion-ink: #FED7AA;
+    --cal-amber-bg: rgba(234,179,8,0.20); --cal-amber-ink: #FEF08A;
+    --cal-plum-bg: rgba(168,85,247,0.22); --cal-plum-ink: #E9D5FF;
+    --cal-slate-bg: rgba(148,163,184,0.18); --cal-slate-ink: #CBD5E1;
+  }
+  [data-density="compact"] { --hour-h: 40px; --chip-pad: 2px 5px; --row-h: 24px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-size: 13px;
+    line-height: 1.4;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+  button { font-family: inherit; font-size: inherit; color: inherit; cursor: pointer; border: none; background: transparent; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--bg-hover);
+    border: 1px solid var(--border-subtle);
+    color: var(--ink-secondary);
+  }
+  /* Top Toolbar */
+  .topbar {
+    height: 46px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .topbar-group { display: flex; align-items: center; gap: 6px; }
+  .brand { font-weight: 700; font-size: 14px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 7px; padding-right: 8px; }
+  .brand-mark { width: 20px; height: 20px; border-radius: 6px; background: var(--accent-primary); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+  .btn {
+    height: 28px; padding: 0 9px; border-radius: 6px; display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 500; border: 1px solid transparent; transition: background 120ms;
+  }
+  .btn:hover { background: var(--bg-hover); }
+  .btn-outline { border-color: var(--border-subtle); background: var(--bg-elevated); box-shadow: var(--shadow-sm); }
+  .btn-primary { background: var(--accent-primary); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.07); background: var(--accent-primary); }
+  .seg {
+    display: inline-flex; background: var(--bg-hover); padding: 2px; border-radius: 7px; border: 1px solid var(--border-hairline);
+  }
+  .seg button { height: 24px; padding: 0 9px; border-radius: 5px; font-size: 12px; font-weight: 500; color: var(--ink-secondary); }
+  .seg button.active { background: var(--bg-elevated); color: var(--ink-primary); box-shadow: var(--shadow-sm); }
+  .month-title { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; min-width: 140px; }
+  .status-pill {
+    height: 26px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+  }
+  .status-pill.offline { background: var(--status-warn-bg); color: var(--status-warn); border-color: transparent; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--status-success); }
+  .dot.warn { background: var(--status-warn); }
+
+  /* Workspace */
+  .workspace { flex: 1; display: flex; min-height: 0; }
+  .sidebar {
+    width: 236px; background: var(--bg-surface); border-right: 1px solid var(--border-hairline);
+    padding: 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; flex-shrink: 0;
+  }
+  .sidebar.hidden { display: none; }
+  .right-rail {
+    width: 292px; background: var(--bg-surface); border-left: 1px solid var(--border-hairline);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  .right-rail.hidden { display: none; }
+  .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Mini-Month */
+  .mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11px; }
+  .mini-dow { color: var(--ink-muted); font-weight: 600; padding: 2px 0; font-size: 10px; }
+  .mini-day { height: 24px; display: grid; place-items: center; border-radius: 5px; cursor: pointer; color: var(--ink-primary); position: relative; }
+  .mini-day:hover { background: var(--bg-hover); }
+  .mini-day.muted { color: var(--ink-muted); }
+  .mini-day.today { background: var(--accent-primary); color: #fff; font-weight: 700; }
+  .mini-day.in-week { background: var(--accent-primary-tint); }
+  .mini-day.today.in-week { background: var(--accent-primary); }
+
+  /* Calendar Sets & Calendars */
+  .set-list, .cal-list { display: flex; flex-direction: column; gap: 2px; }
+  .nav-row {
+    height: var(--row-h); padding: 0 8px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12.5px; cursor: pointer;
+  }
+  .nav-row:hover { background: var(--bg-hover); }
+  .nav-row.active { background: var(--bg-active); font-weight: 600; }
+  .cal-row { display: flex; align-items: center; gap: 8px; height: var(--row-h); padding: 0 6px; border-radius: 6px; cursor: pointer; font-size: 12.5px; }
+  .cal-row:hover { background: var(--bg-hover); }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+  /* Main Canvas */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--bg-canvas); }
+  .nlp-bar {
+    padding: 8px 14px; border-bottom: 1px solid var(--border-hairline); background: var(--bg-surface);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .nlp-input-wrap {
+    display: flex; align-items: center; gap: 8px; background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle); border-radius: 8px; padding: 6px 10px; box-shadow: var(--shadow-sm);
+  }
+  .nlp-input-wrap:focus-within { border-color: var(--accent-primary); box-shadow: 0 0 0 3px var(--accent-primary-tint); }
+  .nlp-input { flex: 1; border: none; background: transparent; color: var(--ink-primary); font-size: 13px; outline: none; }
+  .nlp-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 22px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 500;
+    padding: 2px 8px; border-radius: 999px; background: var(--bg-elevated); border: 1px solid var(--border-subtle);
+  }
+  .chip.blue { background: var(--cal-cobalt-bg); color: var(--cal-cobalt-ink); border-color: transparent; }
+  .chip.teal { background: var(--cal-teal-bg); color: var(--cal-teal-ink); border-color: transparent; }
+  .chip.plum { background: var(--cal-plum-bg); color: var(--cal-plum-ink); border-color: transparent; }
+  .chip.amber { background: var(--cal-amber-bg); color: var(--cal-amber-ink); border-color: transparent; }
+  .chip .x { opacity: 0.6; cursor: pointer; font-weight: 700; }
+  .chip .x:hover { opacity: 1; }
+
+  /* Propose Banner */
+  .propose-strip {
+    display: none; align-items: center; justify-content: space-between; padding: 7px 14px;
+    background: var(--cal-teal-bg); color: var(--cal-teal-ink); border-bottom: 1px solid var(--cal-teal-bar); font-size: 12px; font-weight: 500;
+  }
+  .propose-strip.active { display: flex; }
+
+  /* Time Grid */
+  .grid-header {
+    display: flex; border-bottom: 1px solid var(--border-hairline); background: var(--bg-canvas); flex-shrink: 0;
+  }
+  .tz-head { width: 108px; display: flex; border-right: 1px solid var(--border-hairline); font-size: 10px; font-weight: 600; color: var(--ink-muted); }
+  .tz-head span { flex: 1; text-align: center; padding: 8px 2px; border-right: 1px dashed var(--border-hairline); }
+  .tz-head span:last-child { border-right: none; }
+  .day-cols-head { flex: 1; display: grid; }
+  .day-col-h {
+    padding: 6px 10px; border-right: 1px solid var(--border-hairline); display: flex; flex-direction: column; gap: 3px;
+  }
+  .day-col-h-top { display: flex; align-items: center; justify-content: space-between; }
+  .dow { font-size: 11px; font-weight: 600; color: var(--ink-secondary); text-transform: uppercase; }
+  .weather { font-size: 11px; color: var(--ink-muted); }
+  .date-num { font-size: 18px; font-weight: 600; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
+  .date-num.today { background: var(--accent-primary); color: #fff; }
+  .allday-pill { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--cal-amber-bg); color: var(--cal-amber-ink); border-left: 3px solid var(--cal-amber-bar); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .grid-scroll { flex: 1; overflow-y: auto; display: flex; position: relative; }
+  .tz-gutter { width: 108px; display: flex; border-right: 1px solid var(--border-hairline); flex-shrink: 0; background: var(--bg-surface); }
+  .tz-col { flex: 1; border-right: 1px dashed var(--border-hairline); }
+  .tz-col:last-child { border-right: none; }
+  .tz-hour { height: var(--hour-h); font-size: 10.5px; color: var(--ink-muted); text-align: right; padding: 2px 6px 0 0; }
+  .days-body { flex: 1; display: grid; position: relative; }
+  .day-col { position: relative; border-right: 1px solid var(--border-hairline); }
+  .hour-slot { height: var(--hour-h); border-bottom: 1px solid var(--border-hairline); position: relative; }
+  .hour-slot.drag-over { background: var(--accent-primary-tint); }
+  .now-line { position: absolute; left: 0; right: 0; height: 2px; background: var(--accent-now); z-index: 6; pointer-events: none; }
+  .now-line::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-now); }
+
+  /* Event Chip */
+  .event-chip {
+    position: absolute; left: 3px; right: 5px; border-radius: 5px; padding: var(--chip-pad);
+    border-left: 3px solid var(--cal-cobalt-bar); background: var(--cal-cobalt-bg); color: var(--cal-cobalt-ink);
+    cursor: pointer; overflow: hidden; z-index: 4; transition: transform 120ms, box-shadow 120ms;
+  }
+  .event-chip:hover { box-shadow: var(--shadow-sm); z-index: 8; }
+  .event-chip.selected { box-shadow: 0 0 0 2px var(--accent-primary); z-index: 9; }
+  .event-chip.teal { border-left-color: var(--cal-teal-bar); background: var(--cal-teal-bg); color: var(--cal-teal-ink); }
+  .event-chip.vermilion { border-left-color: var(--cal-vermilion-bar); background: var(--cal-vermilion-bg); color: var(--cal-vermilion-ink); }
+  .event-chip.amber { border-left-color: var(--cal-amber-bar); background: var(--cal-amber-bg); color: var(--cal-amber-ink); }
+  .event-chip.plum { border-left-color: var(--cal-plum-bar); background: var(--cal-plum-bg); color: var(--cal-plum-ink); }
+  .event-chip.mirrored {
+    border-left-color: var(--cal-slate-bar); color: var(--cal-slate-ink);
+    background: repeating-linear-gradient(-45deg, var(--cal-slate-bg), var(--cal-slate-bg) 6px, transparent 6px, transparent 12px);
+    border: 1px dashed var(--border-subtle); border-left: 3px solid var(--cal-slate-bar);
+  }
+  .ev-title { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev-meta { font-size: 10.5px; opacity: 0.85; display: flex; align-items: center; gap: 5px; }
+  .propose-slot {
+    position: absolute; left: 4px; right: 6px; border-radius: 5px; padding: 3px 6px;
+    border: 1.5px dashed var(--cal-teal-bar); background: var(--cal-teal-bg); color: var(--cal-teal-ink);
+    font-size: 11px; font-weight: 600; z-index: 7;
+  }
+
+  /* Month & Agenda Views */
+  .month-view { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: 28px repeat(5, 1fr); }
+  .month-cell { border-right: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline); padding: 6px; display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+  .agenda-view { flex: 1; overflow-y: auto; padding: 16px 24px; max-width: 820px; }
+  .agenda-day { margin-bottom: 18px; }
+  .agenda-head { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-secondary); padding-bottom: 6px; border-bottom: 1px solid var(--border-hairline); margin-bottom: 8px; }
+  .agenda-row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 8px; cursor: pointer; }
+  .agenda-row:hover { background: var(--bg-hover); }
+
+  /* Right Rail: Tasks & Inspector */
+  .rail-tabs { display: flex; border-bottom: 1px solid var(--border-hairline); padding: 6px 10px; gap: 6px; }
+  .rail-tabs button { flex: 1; height: 28px; border-radius: 6px; font-size: 12px; font-weight: 600; color: var(--ink-secondary); }
+  .rail-tabs button.active { background: var(--bg-elevated); color: var(--ink-primary); box-shadow: var(--shadow-sm); }
+  .rail-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .task-card {
+    background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 9px 10px;
+    cursor: grab; display: flex; gap: 8px; align-items: flex-start; box-shadow: var(--shadow-sm);
+  }
+  .task-card:active { cursor: grabbing; }
+  .task-src { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--bg-hover); color: var(--ink-secondary); font-weight: 600; }
+  .notes-box { width: 100%; min-height: 120px; padding: 8px; border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-elevated); color: var(--ink-primary); font-family: var(--font-mono); font-size: 12px; resize: vertical; }
+
+  /* Floating Join-Call Banner */
+  .join-banner {
+    position: fixed; top: 56px; right: 16px; width: 320px; background: var(--bg-elevated);
+    border-radius: 12px; box-shadow: var(--shadow-md); padding: 12px 14px; z-index: 40;
+    display: flex; flex-direction: column; gap: 8px; border-left: 4px solid var(--cal-teal-bar);
+  }
+  .join-banner.hidden { display: none; }
+
+  /* Overlays: Command Palette, Menu Bar Popover, Settings, Onboarding */
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(10,12,18,0.45); backdrop-filter: blur(2px);
+    display: none; align-items: flex-start; justify-content: center; padding-top: 9vh; z-index: 60;
+  }
+  .backdrop.open { display: flex; }
+  .palette {
+    width: 560px; max-width: 94vw; background: var(--bg-elevated); border-radius: 14px;
+    box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .palette-input { width: 100%; padding: 14px 16px; font-size: 14px; border: none; border-bottom: 1px solid var(--border-hairline); background: transparent; color: var(--ink-primary); outline: none; }
+  .palette-list { max-height: 360px; overflow-y: auto; padding: 6px; }
+  .pal-item { padding: 8px 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .pal-item:hover, .pal-item.active { background: var(--accent-primary-tint); color: var(--accent-primary); }
+
+  .menubar-popover {
+    position: fixed; top: 52px; right: 14px; width: 324px; background: var(--bg-elevated);
+    border-radius: 12px; box-shadow: var(--shadow-lg); z-index: 55; display: none; overflow: hidden;
+  }
+  .menubar-popover.open { display: block; }
+  .modal-card {
+    width: 680px; max-width: 94vw; max-height: 82vh; background: var(--bg-elevated); border-radius: 14px;
+    box-shadow: var(--shadow-lg); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .provider-card {
+    border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface);
+  }
+  .toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ink-primary); color: var(--bg-canvas);
+    padding: 8px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 500; box-shadow: var(--shadow-md); z-index: 90; display: none;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar" role="banner">
+  <div class="topbar-group">
+    <button class="btn" id="toggleLeft" title="Toggle Sidebar ([)">☰</button>
+    <div class="brand"><span class="brand-mark">D</span>Diurn</div>
+    <button class="btn btn-outline" id="btnToday">Today <kbd>T</kbd></button>
+    <div class="seg" role="tablist" aria-label="Calendar Views">
+      <button data-view="day">Day</button>
+      <button data-view="week" class="active">Week</button>
+      <button data-view="month">Month</button>
+      <button data-view="agenda">Agenda</button>
+    </div>
+    <div class="seg" id="weekSpanSeg" title="Week column count">
+      <button data-span="3">3d</button>
+      <button data-span="5" class="active">5d</button>
+      <button data-span="7">7d</button>
+    </div>
+    <span class="month-title tabular" id="headerTitle">December 2026</span>
+  </div>
+
+  <div class="topbar-group">
+    <button class="btn btn-outline" id="btnPropose" title="Propose available times (P)">📅 Propose Times</button>
+    <button class="btn btn-outline" id="btnPalette" title="Command Palette">⌘K</button>
+    <button class="status-pill" id="btnSyncPill" title="Click to toggle Online / Offline simulation">
+      <span class="dot" id="syncDot"></span>
+      <span id="syncLabel">Synced · Mirrored 2m ago</span>
+    </button>
+    <button class="btn btn-outline" id="btnMenuBar" title="Menu-Bar / System Tray Popover">⏱ 4m</button>
+    <button class="btn btn-outline" id="btnTheme" title="Toggle Light / Dark">◐</button>
+    <button class="btn btn-outline" id="btnDensity" title="Toggle Comfortable / Compact">▤</button>
+    <button class="btn btn-outline" id="btnSettings" title="Settings">⚙</button>
+    <button class="btn" id="toggleRight" title="Toggle Tasks & Inspector (])">◫</button>
+  </div>
+</header>
+
+<!-- WORKSPACE -->
+<div class="workspace">
+  <!-- LEFT RAIL -->
+  <aside class="sidebar" id="leftRail" aria-label="Navigation & Calendars">
+    <div>
+      <div class="section-label"><span>December 2026</span><span class="tabular">W51</span></div>
+      <div class="mini-grid tabular" id="miniMonth"></div>
+    </div>
+
+    <div>
+      <div class="section-label"><span>Calendar Sets</span><kbd>⌘⇧1–3</kbd></div>
+      <div class="set-list" id="setList">
+        <div class="nav-row active" data-set="all"><span>All Calendars</span><kbd>1</kbd></div>
+        <div class="nav-row" data-set="work"><span>Work Focus</span><kbd>2</kbd></div>
+        <div class="nav-row" data-set="personal"><span>Personal & Life</span><kbd>3</kbd></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label"><span>Accounts (Local Encrypted)</span></div>
+      <div class="cal-list" id="calList"></div>
+    </div>
+
+    <div style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border-hairline); display:flex; gap:6px;">
+      <button class="btn btn-outline" style="flex:1; justify-content:center;" id="btnOnboarding">Onboarding</button>
+      <button class="btn btn-outline" style="flex:1; justify-content:center;" id="btnShowJoin">Join Alert</button>
+    </div>
+  </aside>
+
+  <!-- MAIN CANVAS -->
+  <main class="main" role="main">
+    <!-- LIVE NLP BAR -->
+    <section class="nlp-bar" aria-label="Quick Event Entry">
+      <div class="nlp-input-wrap">
+        <span>✦</span>
+        <input id="nlpInput" class="nlp-input" type="text"
+          placeholder='Quick add offline: "Sync with Priya Thu 3pm-4pm on Zoom /Work remind 10m" (Enter to create)' />
+        <button class="btn btn-primary" id="nlpCommit">Add ↵</button>
+      </div>
+      <div class="nlp-chips" id="nlpChips" aria-live="polite">
+        <span style="font-size:11.5px; color:var(--ink-muted)">100% offline deterministic parser — type dates, ranges, <code>/Work</code>, <code>on Zoom</code>, <code>every Tue</code>, <code>remind 10m</code>, or <code>todo:</code></span>
+      </div>
+    </section>
+
+    <!-- PROPOSE TIMES STRIP -->
+    <div class="propose-strip" id="proposeStrip">
+      <span id="proposeCount">Propose Mode: Click empty hour slots to offer availability (all accounts checked for conflicts)</span>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-primary" id="copyProposed">Copy Multi-TZ Snippet ↵</button>
+        <button class="btn btn-outline" id="exitPropose">Cancel <kbd>Esc</kbd></button>
+      </div>
+    </div>
+
+    <!-- DYNAMIC VIEW CONTAINER -->
+    <div id="viewMount" style="flex:1; display:flex; flex-direction:column; min-height:0;"></div>
+  </main>
+
+  <!-- RIGHT RAIL -->
+  <aside class="right-rail" id="rightRail" aria-label="Tasks & Event Inspector">
+    <div class="rail-tabs">
+      <button class="active" data-rtab="tasks">Tasks (Drag to Grid)</button>
+      <button data-rtab="inspector">Event & Notes</button>
+    </div>
+    <div class="rail-body" id="railBody"></div>
+  </aside>
+</div>
+
+<!-- FLOATING JOIN-CALL BANNER -->
+<div class="join-banner" id="joinBanner" role="alert">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <span style="font-size:11px; font-weight:700; color:var(--cal-teal-bar); text-transform:uppercase;">📹 Starting in 2 min · Zoom</span>
+    <button onclick="document.getElementById('joinBanner').classList.add('hidden')" title="Dismiss">✕</button>
+  </div>
+  <div style="font-weight:600; font-size:14px;">Product Architecture Review</div>
+  <div style="font-size:12px; color:var(--ink-secondary);" class="tabular">3:00 – 4:00 PM IST · Priya, Elena & 3 others</div>
+  <div style="display:flex; gap:6px; margin-top:2px;">
+    <button class="btn btn-primary" style="flex:1; justify-content:center;" onclick="toast('Launching Zoom deep link (zoommtg://)...')">Join Now <kbd style="background:rgba(255,255,255,0.2);color:#fff;border:none;">⌘⇧J</kbd></button>
+    <button class="btn btn-outline" onclick="selectEventById('e2'); document.getElementById('joinBanner').classList.add('hidden');">Notes</button>
+  </div>
+</div>
+
+<!-- MENU BAR / TRAY POPOVER -->
+<div class="menubar-popover" id="menubarPopover">
+  <div style="padding:12px 14px; background:var(--accent-primary-tint); border-bottom:1px solid var(--border-hairline);">
+    <div style="font-size:11px; font-weight:700; color:var(--accent-primary); text-transform:uppercase;">Up Next · in 4 min</div>
+    <div style="font-weight:600; font-size:14px; margin:2px 0;">Product Architecture Review</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+      <span class="tabular" style="font-size:12px; color:var(--ink-secondary);">3:00 – 4:00 PM IST</span>
+      <button class="btn btn-primary" onclick="toast('Joining Zoom call from Menu Bar...')">📹 Join Call</button>
+    </div>
+  </div>
+  <div style="padding:10px 14px; display:flex; flex-direction:column; gap:8px;">
+    <div class="section-label">Today · Tue Dec 15</div>
+    <div style="font-size:12px; display:flex; justify-content:space-between;"><span>10:00 Standup</span><span style="color:var(--ink-muted)">Done</span></div>
+    <div style="font-size:12px; display:flex; justify-content:space-between; font-weight:600;"><span>15:00 Product Review</span><span style="color:var(--cal-teal-bar)">Zoom</span></div>
+    <div style="font-size:12px; display:flex; justify-content:space-between;"><span>18:30 Dentist (Mirrored Busy)</span><span style="color:var(--ink-muted)">iCloud</span></div>
+    <button class="btn btn-outline" style="justify-content:center; margin-top:4px;" onclick="document.getElementById('menubarPopover').classList.remove('open'); document.getElementById('nlpInput').focus();">+ Quick Add Event</button>
+  </div>
+</div>
+
+<!-- COMMAND PALETTE -->
+<div class="backdrop" id="paletteModal">
+  <div class="palette" role="dialog" aria-label="Command Palette">
+    <input class="palette-input" id="paletteInput" placeholder="Search events (FTS5), switch sets, convert '3pm PST to IST', or run a command..." />
+    <div class="palette-list" id="paletteList"></div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="backdrop" id="settingsModal">
+  <div class="modal-card" role="dialog" aria-label="Settings">
+    <div style="padding:14px 18px; border-bottom:1px solid var(--border-hairline); display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-weight:700; font-size:15px;">Settings — Local-First & BYO</span>
+      <button class="btn" onclick="closeModals()">✕</button>
+    </div>
+    <div style="padding:16px 18px; overflow-y:auto; display:flex; flex-direction:column; gap:14px;">
+      <div class="section-label">Top 3 Calendar Providers (Direct Sync — Zero Founder Servers)</div>
+      <div class="provider-card">
+        <div><strong>Google Calendar</strong><div style="font-size:11.5px; color:var(--ink-secondary)">aarav@startup.io · syncToken active · BYO Client ID supported</div></div>
+        <span class="status-pill"><span class="dot"></span>Connected</span>
+      </div>
+      <div class="provider-card">
+        <div><strong>Microsoft 365 / Outlook</strong><div style="font-size:11.5px; color:var(--ink-secondary)">Graph API v1.0 (calendarView/delta + loop guard · zero EWS)</div></div>
+        <button class="btn btn-outline" onclick="toast('Microsoft Graph PKCE OAuth flow started')">Connect M365</button>
+      </div>
+      <div class="provider-card">
+        <div><strong>Apple iCloud</strong><div style="font-size:11.5px; color:var(--ink-secondary)">macOS EventKit (instant) · Windows CalDAV (App-Specific Password)</div></div>
+        <span class="status-pill"><span class="dot"></span>Connected</span>
+      </div>
+
+      <div class="section-label">Cross-Account Private Busy Mirroring</div>
+      <div class="provider-card">
+        <div><strong>Personal (iCloud) → Work (Google)</strong><div style="font-size:11.5px; color:var(--ink-secondary)">Visibility: Private "Busy" label · Horizon: 90 days · Last mirrored 2m ago</div></div>
+        <button class="btn btn-outline" onclick="toast('Busy mirroring completed (0 conflicts)')">Mirror Now</button>
+      </div>
+
+      <div class="section-label">Bring Your Own AI (Optional — Disabled by Default)</div>
+      <div class="provider-card">
+        <div><strong>Local Ollama / LM Studio / OpenAI / Anthropic / Gemini</strong><div style="font-size:11.5px; color:var(--ink-secondary)">Endpoint: <code>http://localhost:11434/v1</code> · Core NLP runs 100% offline without AI</div></div>
+        <button class="btn btn-outline" onclick="toast('Tested Ollama endpoint: ready (optional fallback)')">Test Endpoint</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING MODAL -->
+<div class="backdrop" id="onboardingModal">
+  <div class="modal-card" style="width:540px;" role="dialog" aria-label="Welcome to Diurn">
+    <div style="padding:22px 24px; display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="brand-mark" style="width:28px;height:28px;font-size:14px;">D</span>
+        <div><h2 style="font-size:17px;">Welcome to Diurn</h2><div style="font-size:12px; color:var(--ink-secondary)">Encrypted on your Mac & Windows PC. Zero accounts, zero cloud relay.</div></div>
+      </div>
+      <div class="provider-card"><div><strong>Google Calendar</strong><div style="font-size:11.5px;color:var(--ink-secondary)">Direct OAuth PKCE or bring your own Client ID</div></div><button class="btn btn-primary" onclick="closeModals(); toast('Google Calendar connected!')">Connect</button></div>
+      <div class="provider-card"><div><strong>Microsoft 365 / Outlook</strong><div style="font-size:11.5px;color:var(--ink-secondary)">Modern Microsoft Graph sync</div></div><button class="btn btn-outline" onclick="closeModals(); toast('Microsoft 365 connected!')">Connect</button></div>
+      <div class="provider-card"><div><strong>Apple iCloud / CalDAV</strong><div style="font-size:11.5px;color:var(--ink-secondary)">EventKit on macOS · App-Specific Password on Windows</div></div><button class="btn btn-outline" onclick="closeModals(); toast('iCloud connected!')">Connect</button></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;">
+        <button class="btn" style="color:var(--ink-secondary)" onclick="closeModals(); toast('Started in 100% Local-Only mode')">Start Local-Only (No Accounts) →</button>
+        <span style="font-size:11px; color:var(--ink-muted)">Target: &lt; 2 min setup</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CALENDARS = [
+  { id: 'work', name: 'Work (Google)', set: 'work', color: 'cobalt', hex: '#2563EB', visible: true },
+  { id: 'personal', name: 'Personal (iCloud)', set: 'personal', color: 'teal', hex: '#0D9488', visible: true },
+  { id: 'focus', name: 'Deep Work Blocks', set: 'work', color: 'amber', hex: '#CA8A04', visible: true },
+  { id: 'side', name: 'Open Source (CalDAV)', set: 'personal', color: 'plum', hex: '#9333EA', visible: true },
+  { id: 'mirror', name: 'Mirrored Busy Blocks', set: 'work', color: 'slate', hex: '#64748B', visible: true }
+];
+
+let EVENTS = [
+  { id: 'e1', day: 1, start: 9.5, dur: 0.5, title: 'Engineering Standup', cal: 'work', video: 'Google Meet', notes: '- Review sync engine outbox PR\n- Check Windows tray icon' },
+  { id: 'e2', day: 1, start: 15, dur: 1, title: 'Product Architecture Review', cal: 'work', video: 'Zoom', notes: '## Agenda\n- Confirm SQLCipher schema\n- Review Google May 2026 quota mitigation\n- Action items carry over to next Tue' },
+  { id: 'e3', day: 1, start: 10.5, dur: 2, title: 'Deep Work: RRULE DST Tests', cal: 'focus', video: null, notes: 'Property-based test cases for America/New_York spring forward' },
+  { id: 'e4', day: 1, start: 18.5, dur: 1, title: 'Dentist Appointment', cal: 'personal', video: null, notes: 'Koramangala Clinic' },
+  { id: 'e5', day: 1, start: 18.5, dur: 1, title: 'Personal — Busy (Mirrored)', cal: 'mirror', mirrored: true, video: null, notes: 'Private shadow block synced from Personal (iCloud)' },
+  { id: 'e6', day: 2, start: 11, dur: 1, title: 'Customer Discovery w/ Elena', cal: 'work', video: 'Teams', notes: 'Ask about Outlook Graph tenant consent' },
+  { id: 'e7', day: 2, start: 14, dur: 1.5, title: 'Design System Polish', cal: 'focus', video: null, notes: '' },
+  { id: 'e8', day: 3, start: 15, dur: 1, title: 'Sync with Priya', cal: 'work', video: 'Zoom', notes: '' },
+  { id: 'e9', day: 4, start: 10, dur: 1.5, title: 'Weekly Release Triage', cal: 'side', video: 'Jitsi', notes: 'Prepare v0.1 changelog' }
+];
+
+let TASKS = [
+  { id: 't1', title: 'Write 500-phrase NLP golden dataset', src: 'Todoist', dur: 1.5, done: false },
+  { id: 't2', title: 'Test iCloud CalDAV RFC 6578 sync-token', src: 'Local', dur: 1, done: false },
+  { id: 't3', title: 'Review macOS EventKit entitlements', src: 'Reminders', dur: 0.5, done: false },
+  { id: 't4', title: 'Send investor update draft', src: 'Google Tasks', dur: 1, done: false }
+];
+
+const DAYS = [
+  { dow: 'Mon', num: 14, weather: '☀️ 27°' },
+  { dow: 'Tue', num: 15, weather: '⛅ 26°', today: true },
+  { dow: 'Wed', num: 16, weather: '☀️ 28°' },
+  { dow: 'Thu', num: 17, weather: '🌦 24°' },
+  { dow: 'Fri', num: 18, weather: '☀️ 27°' },
+  { dow: 'Sat', num: 19, weather: '☀️ 29°' },
+  { dow: 'Sun', num: 20, weather: '⛅ 28°' }
+];
+
+let state = { view: 'week', span: 5, set: 'all', rtab: 'tasks', selectedId: 'e2', offline: false, propose: false, proposed: [] };
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function fmtHr(h) {
+  const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+  const suf = hh >= 12 ? 'PM' : 'AM';
+  const h12 = ((hh + 11) % 12) + 1;
+  return mm ? `${h12}:${String(mm).padStart(2,'0')} ${suf}` : `${h12} ${suf}`;
+}
+
+function renderMiniMonth() {
+  const mm = document.getElementById('miniMonth');
+  mm.innerHTML = ['M','T','W','T','F','S','S'].map(d => `<div class="mini-dow">${d}</div>`).join('');
+  for (let i = 30; i <= 30; i++) mm.innerHTML += `<div class="mini-day muted">${i}</div>`;
+  for (let d = 1; d <= 31; d++) {
+    const cls = ['mini-day', d === 15 ? 'today' : '', (d >= 14 && d <= 20) ? 'in-week' : ''].join(' ');
+    mm.innerHTML += `<div class="${cls}" onclick="toast('Jumped to Dec ${d}, 2026')">${d}</div>`;
+  }
+}
+
+function renderCalendars() {
+  const el = document.getElementById('calList');
+  el.innerHTML = CALENDARS.map(c => `
+    <label class="cal-row">
+      <input type="checkbox" ${c.visible ? 'checked' : ''} onchange="toggleCal('${c.id}')" />
+      <span class="swatch" style="background:${c.hex}"></span>
+      <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${c.name}</span>
+    </label>`).join('');
+}
+
+function toggleCal(id) {
+  const c = CALENDARS.find(x => x.id === id);
+  if (c) c.visible = !c.visible;
+  renderView();
+}
+
+function visibleEvents() {
+  const visIds = new Set(CALENDARS.filter(c => c.visible && (state.set === 'all' || c.set === state.set)).map(c => c.id));
+  return EVENTS.filter(e => visIds.has(e.cal));
+}
+
+function renderView() {
+  const mount = document.getElementById('viewMount');
+  document.getElementById('weekSpanSeg').style.display = state.view === 'week' ? 'inline-flex' : 'none';
+  const evs = visibleEvents();
+
+  if (state.view === 'week' || state.view === 'day') {
+    const cols = state.view === 'day' ? [DAYS[1]] : DAYS.slice(0, state.span);
+    const colIndices = state.view === 'day' ? [1] : cols.map((_, i) => i);
+    const hours = Array.from({ length: 14 }, (_, i) => i + 8); // 8am - 9pm
+
+    mount.innerHTML = `
+      <div class="grid-header">
+        <div class="tz-head tabular"><span>PST</span><span>IST</span></div>
+        <div class="day-cols-head" style="grid-template-columns:repeat(${cols.length}, 1fr)">
+          ${cols.map((d, idx) => `
+            <div class="day-col-h">
+              <div class="day-col-h-top"><span class="dow">${d.dow}</span><span class="weather">${d.weather}</span></div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="date-num tabular ${d.today ? 'today' : ''}">${d.num}</span>
+                ${d.today ? '<span class="allday-pill">Q4 Planning Freeze</span>' : ''}
+              </div>
+            </div>`).join('')}
+        </div>
+      </div>
+      <div class="grid-scroll">
+        <div class="tz-gutter tabular">
+          <div class="tz-col">${hours.map(h => `<div class="tz-hour">${((h + 10) % 24)}:30</div>`).join('')}</div>
+          <div class="tz-col">${hours.map(h => `<div class="tz-hour">${fmtHr(h)}</div>`).join('')}</div>
+        </div>
+        <div class="days-body" style="grid-template-columns:repeat(${cols.length}, 1fr)">
+          ${colIndices.map(dayIdx => {
+            const dayEvs = evs.filter(e => e.day === dayIdx);
+            const propSlots = state.proposed.filter(p => p.day === dayIdx);
+            return `<div class="day-col" data-day="${dayIdx}">
+              ${hours.map(h => `<div class="hour-slot" data-day="${dayIdx}" data-hour="${h}"
+                ondragover="event.preventDefault(); this.classList.add('drag-over')"
+                ondragleave="this.classList.remove('drag-over')"
+                ondrop="handleTaskDrop(event, ${dayIdx}, ${h}); this.classList.remove('drag-over')"
+                onclick="handleSlotClick(${dayIdx}, ${h})"></div>`).join('')}
+              ${dayIdx === 1 ? `<div class="now-line" style="top:calc((14.9 - 8) * var(--hour-h))"></div>` : ''}
+              ${dayEvs.map(e => {
+                const cal = CALENDARS.find(c => c.id === e.cal);
+                const cls = ['event-chip', cal.color, e.mirrored ? 'mirrored' : '', state.selectedId === e.id ? 'selected' : ''].join(' ');
+                const offsetLeft = e.mirrored ? '50%' : '3px';
+                return `<div class="${cls}" style="top:calc((${e.start} - 8) * var(--hour-h)); height:calc(${e.dur} * var(--hour-h) - 3px); left:${offsetLeft};" onclick="event.stopPropagation(); selectEventById('${e.id}')">
+                  <div class="ev-title">${e.title}</div>
+                  <div class="ev-meta tabular"><span>${fmtHr(e.start)}–${fmtHr(e.start + e.dur)}</span>${e.video ? `<span>📹 ${e.video}</span>` : ''}</div>
+                </div>`;
+              }).join('')}
+              ${propSlots.map(p => `<div class="propose-slot" style="top:calc((${p.hour} - 8) * var(--hour-h)); height:calc(1 * var(--hour-h) - 4px);">✓ Proposed (${fmtHr(p.hour)})</div>`).join('')}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  } else if (state.view === 'month') {
+    const dows = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    mount.innerHTML = `<div class="month-view">
+      ${dows.map(d => `<div style="padding:6px 8px; font-size:11px; font-weight:600; color:var(--ink-secondary); border-bottom:1px solid var(--border-hairline);">${d}</div>`).join('')}
+      ${Array.from({ length: 35 }, (_, i) => {
+        const dayNum = i < 31 ? i + 1 : i - 30;
+        const muted = i >= 31;
+        const dayEvents = (dayNum >= 14 && dayNum <= 20) ? evs.filter(e => e.day === dayNum - 14) : [];
+        return `<div class="month-cell">
+          <div class="tabular" style="font-size:12px; font-weight:${dayNum===15?'700':'500'}; color:${dayNum===15?'var(--accent-primary)':muted?'var(--ink-muted)':'inherit'}">${dayNum}</div>
+          ${dayEvents.slice(0,3).map(e => {
+            const cal = CALENDARS.find(c => c.id === e.cal);
+            return `<div style="font-size:11px; padding:1px 5px; border-radius:4px; border-left:3px solid ${cal.hex}; background:var(--cal-${cal.color}-bg); color:var(--cal-${cal.color}-ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" onclick="selectEventById('${e.id}')">${e.title}</div>`;
+          }).join('')}
+        </div>`;
+      }).join('')}
+    </div>`;
+  } else {
+    mount.innerHTML = `<div class="agenda-view">
+      ${DAYS.slice(0, 5).map((d, idx) => {
+        const list = evs.filter(e => e.day === idx).sort((a,b) => a.start - b.start);
+        return `<div class="agenda-day">
+          <div class="agenda-head">${d.dow}, Dec ${d.num} · ${d.weather} ${d.today ? '· TODAY' : ''}</div>
+          ${list.length ? list.map(e => {
+            const cal = CALENDARS.find(c => c.id === e.cal);
+            return `<div class="agenda-row" onclick="selectEventById('${e.id}')">
+              <span class="tabular" style="width:125px; color:var(--ink-secondary); font-size:12px;">${fmtHr(e.start)} – ${fmtHr(e.start+e.dur)}</span>
+              <span class="swatch" style="background:${cal.hex}; height:18px; width:4px;"></span>
+              <div style="flex:1;"><div style="font-weight:600;">${e.title}</div><div style="font-size:11.5px; color:var(--ink-muted);">${cal.name}${e.notes ? ' · 📝 Notes' : ''}</div></div>
+              ${e.video ? `<button class="btn btn-outline" onclick="event.stopPropagation(); toast('Joining ${e.video}...')">📹 Join ${e.video}</button>` : ''}
+            </div>`;
+          }).join('') : '<div style="font-size:12px; color:var(--ink-muted); padding:6px 12px;">Clear day — press N to schedule</div>'}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+}
+
+function renderRightRail() {
+  const body = document.getElementById('railBody');
+  document.querySelectorAll('[data-rtab]').forEach(b => b.classList.toggle('active', b.dataset.rtab === state.rtab));
+  if (state.rtab === 'tasks') {
+    body.innerHTML = `<div style="font-size:11.5px; color:var(--ink-secondary)">Drag any task directly onto the Week/Day grid to time-block it.</div>` +
+      TASKS.map(t => `
+        <div class="task-card" draggable="true" ondragstart="event.dataTransfer.setData('text/plain', '${t.id}')">
+          <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask('${t.id}')" style="margin-top:2px;" />
+          <div style="flex:1;">
+            <div style="font-weight:500; ${t.done ? 'text-decoration:line-through;opacity:0.55;' : ''}">${t.title}</div>
+            <div style="display:flex; gap:6px; margin-top:4px; align-items:center;">
+              <span class="task-src">${t.src}</span>
+              <span class="tabular" style="font-size:11px; color:var(--ink-muted);">${t.dur}h block</span>
+            </div>
+          </div>
+        </div>`).join('');
+  } else {
+    const ev = EVENTS.find(e => e.id === state.selectedId) || EVENTS[0];
+    const cal = CALENDARS.find(c => c.id === ev.cal);
+    body.innerHTML = `
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="swatch" style="background:${cal.hex}; width:12px; height:12px;"></span>
+        <span style="font-size:12px; color:var(--ink-secondary)">${cal.name}</span>
+      </div>
+      <h3 style="font-size:15px; font-weight:700;">${ev.title}</h3>
+      <div class="tabular" style="font-size:12.5px; color:var(--ink-secondary);">
+        ${DAYS[ev.day].dow}, Dec ${DAYS[ev.day].num} · ${fmtHr(ev.start)} – ${fmtHr(ev.start + ev.dur)} IST
+      </div>
+      ${ev.video ? `<button class="btn btn-primary" style="justify-content:center;" onclick="toast('Launching ${ev.video}...')">📹 Join ${ev.video}</button>` : ''}
+      <div class="section-label" style="margin-top:6px;">Local Markdown Notes (Encrypted)</div>
+      <textarea class="notes-box" oninput="updateNotes('${ev.id}', this.value)" placeholder="Write private meeting notes in Markdown...">${ev.notes || ''}</textarea>
+      <div style="display:flex; gap:6px;">
+        <button class="btn btn-outline" style="flex:1; justify-content:center; color:var(--status-danger);" onclick="deleteEvent('${ev.id}')">Delete Event</button>
+      </div>`;
+  }
+}
+
+function selectEventById(id) {
+  state.selectedId = id; state.rtab = 'inspector';
+  renderView(); renderRightRail();
+}
+function updateNotes(id, val) { const ev = EVENTS.find(e => e.id === id); if (ev) ev.notes = val; }
+function deleteEvent(id) { EVENTS = EVENTS.filter(e => e.id !== id); state.selectedId = EVENTS[0]?.id; renderView(); renderRightRail(); toast('Event deleted (queued in local outbox)'); }
+function toggleTask(id) { const t = TASKS.find(x => x.id === id); if (t) t.done = !t.done; renderRightRail(); }
+function handleTaskDrop(ev, dayIdx, hour) {
+  const tid = ev.dataTransfer.getData('text/plain');
+  const task = TASKS.find(t => t.id === tid);
+  if (!task) return;
+  EVENTS.push({ id: 'tb-' + Date.now(), day: dayIdx, start: hour, dur: task.dur, title: '☑ ' + task.title, cal: 'focus', video: null, notes: `Linked to ${task.src} task` });
+  renderView(); toast(`Time-blocked "${task.title}" on ${DAYS[dayIdx].dow} at ${fmtHr(hour)}`);
+}
+function handleSlotClick(dayIdx, hour) {
+  if (!state.propose) return;
+  const idx = state.proposed.findIndex(p => p.day === dayIdx && p.hour === hour);
+  if (idx >= 0) state.proposed.splice(idx, 1); else state.proposed.push({ day: dayIdx, hour });
+  document.getElementById('proposeCount').textContent = `Propose Mode: ${state.proposed.length} slot(s) selected`;
+  renderView();
+}
+
+/* DETERMINISTIC OFFLINE NLP PREVIEW */
+function parseNLP(raw) {
+  let text = raw.trim();
+  const intent = { title: text, day: 1, start: 15, dur: 1, cal: 'work', video: null, remind: null, recur: null, isTask: false };
+  if (/^(todo|task):/i.test(text)) { intent.isTask = true; text = text.replace(/^(todo|task):\s*/i, ''); }
+  const dayMap = { mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6, tomorrow: 2, today: 1 };
+  const dm = text.match(/\b(next\s+)?(mon|tue|wed|thu|fri|sat|sun|tomorrow|today)\w*\b/i);
+  if (dm) { intent.day = dayMap[dm[2].toLowerCase().slice(0,3)] ?? (dm[2].toLowerCase()==='tomorrow'?2:1); text = text.replace(dm[0], ''); }
+  const tm = text.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:-|to)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i)
+          || text.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
+  if (tm) {
+    let sh = parseInt(tm[1],10), sm = parseInt(tm[2]||'0',10);
+    const ap1 = (tm[3]||tm[6]||'').toLowerCase();
+    if (ap1 === 'pm' && sh < 12) sh += 12;
+    if (ap1 === 'am' && sh === 12) sh = 0;
+    intent.start = sh + sm/60;
+    if (tm[4]) {
+      let eh = parseInt(tm[4],10), em = parseInt(tm[5]||'0',10);
+      const ap2 = (tm[6]||tm[3]||'').toLowerCase();
+      if (ap2 === 'pm' && eh < 12) eh += 12;
+      intent.dur = Math.max(0.5, (eh + em/60) - intent.start);
+    }
+    text = text.replace(tm[0], '');
+  }
+  const vm = text.match(/\b(?:on\s+)?(zoom|google\s*meet|meet|teams|webex)\b/i);
+  if (vm) { intent.video = vm[1].replace(/\b\w/g, c => c.toUpperCase()); text = text.replace(vm[0], ''); }
+  const cm = text.match(/\/(work|personal|focus|side)\b/i);
+  if (cm) { intent.cal = cm[1].toLowerCase(); text = text.replace(cm[0], ''); }
+  const rm = text.match(/\bremind(?:er)?\s+(\d+\s*[mh])\b/i);
+  if (rm) { intent.remind = rm[1]; text = text.replace(rm[0], ''); }
+  const rec = text.match(/\bevery\s+(?:other\s+)?(day|week|mon|tue|wed|thu|fri)\w*\b/i);
+  if (rec) { intent.recur = rec[0]; text = text.replace(rec[0], ''); }
+  intent.title = text.replace(/\s+/g, ' ').trim() || 'Untitled Event';
+  return intent;
+}
+
+const nlpInput = document.getElementById('nlpInput');
+nlpInput.addEventListener('input', () => {
+  const val = nlpInput.value.trim();
+  const chips = document.getElementById('nlpChips');
+  if (!val) {
+    chips.innerHTML = `<span style="font-size:11.5px; color:var(--ink-muted)">100% offline deterministic parser — type dates, ranges, <code>/Work</code>, <code>on Zoom</code>, <code>every Tue</code>, <code>remind 10m</code>, or <code>todo:</code></span>`;
+    return;
+  }
+  const p = parseNLP(val);
+  chips.innerHTML = [
+    `<span class="chip">${p.isTask ? '☑ Task' : '📝'} <strong>${p.title}</strong></span>`,
+    `<span class="chip blue">📅 ${DAYS[p.day].dow}, Dec ${DAYS[p.day].num}</span>`,
+    `<span class="chip blue tabular">🕒 ${fmtHr(p.start)}–${fmtHr(p.start + p.dur)}</span>`,
+    p.video ? `<span class="chip teal">📹 ${p.video}</span>` : '',
+    p.recur ? `<span class="chip plum">🔁 ${p.recur}</span>` : '',
+    `<span class="chip">📁 ${p.cal}</span>`,
+    p.remind ? `<span class="chip amber">🔔 ${p.remind} before</span>` : ''
+  ].join('');
+});
+
+function commitNLP() {
+  const val = nlpInput.value.trim(); if (!val) return;
+  const p = parseNLP(val);
+  if (p.isTask) {
+    TASKS.unshift({ id: 't-' + Date.now(), title: p.title, src: 'Local', dur: p.dur, done: false });
+    state.rtab = 'tasks'; renderRightRail(); toast(`Task added: "${p.title}"`);
+  } else {
+    const id = 'e-' + Date.now();
+    EVENTS.push({ id, day: p.day, start: p.start, dur: p.dur, title: p.title, cal: p.cal, video: p.video, notes: '' });
+    selectEventById(id); toast(`Created "${p.title}" offline (${state.offline ? 'queued in outbox' : 'synced'})`);
+  }
+  nlpInput.value = ''; nlpInput.dispatchEvent(new Event('input'));
+}
+document.getElementById('nlpCommit').onclick = commitNLP;
+nlpInput.addEventListener('keydown', e => { if (e.key === 'Enter') commitNLP(); });
+
+/* COMMAND PALETTE */
+const COMMANDS = [
+  { label: 'Join Next Call: Product Architecture Review (Zoom)', kbd: '⌘⇧J', run: () => toast('Joining Zoom call...') },
+  { label: 'Switch Calendar Set → Work Focus', kbd: '⌘⇧2', run: () => setCalendarSet('work') },
+  { label: 'Switch Calendar Set → Personal & Life', kbd: '⌘⇧3', run: () => setCalendarSet('personal') },
+  { label: 'Switch Calendar Set → All Calendars', kbd: '⌘⇧1', run: () => setCalendarSet('all') },
+  { label: 'Propose Available Times (Zero-Server Snippet)', kbd: 'P', run: () => togglePropose(true) },
+  { label: 'Toggle Light / Dark Theme', kbd: '', run: () => document.getElementById('btnTheme').click() },
+  { label: 'Toggle Compact / Comfortable Density', kbd: '', run: () => document.getElementById('btnDensity').click() },
+  { label: 'Open Settings & Providers', kbd: '⌘,', run: () => openModal('settingsModal') }
+];
+
+function renderPalette(q = '') {
+  const ql = q.toLowerCase();
+  const list = document.getElementById('paletteList');
+  let html = '';
+  const tzMatch = q.match(/(\d{1,2})\s*(am|pm)\s*pst\s*(?:to|in)\s*ist/i);
+  if (tzMatch) {
+    let h = parseInt(tzMatch[1], 10); if (tzMatch[2].toLowerCase()==='pm' && h<12) h+=12;
+    const ist = (h + 13.5) % 24;
+    html += `<div class="pal-item active"><span>🌐 Time Zone Convert: ${tzMatch[0]} → <strong>${fmtHr(ist)} IST</strong></span><kbd>Copy</kbd></div>`;
+  }
+  const matchedEvs = EVENTS.filter(e => e.title.toLowerCase().includes(ql) || (e.notes||'').toLowerCase().includes(ql));
+  if (ql && matchedEvs.length) {
+    html += `<div class="section-label" style="padding:6px 10px 2px;">FTS5 Local Events (&lt; 2ms)</div>` +
+      matchedEvs.map(e => `<div class="pal-item" onclick="closeModals(); selectEventById('${e.id}')"><span>📅 ${e.title}</span><span class="tabular" style="font-size:11px;opacity:0.7;">${DAYS[e.day].dow} ${fmtHr(e.start)}</span></div>`).join('');
+  }
+  const matchedCmds = COMMANDS.filter(c => c.label.toLowerCase().includes(ql));
+  html += `<div class="section-label" style="padding:6px 10px 2px;">Commands</div>` +
+    matchedCmds.map((c, i) => `<div class="pal-item ${i===0 && !tzMatch ? 'active':''}" onclick="runCmd(${COMMANDS.indexOf(c)})"><span>${c.label}</span>${c.kbd ? `<kbd>${c.kbd}</kbd>` : ''}</div>`).join('');
+  list.innerHTML = html;
+}
+function runCmd(idx) { closeModals(); COMMANDS[idx].run(); }
+function openModal(id) { closeModals(); document.getElementById(id).classList.add('open'); if (id==='paletteModal') { const i=document.getElementById('paletteInput'); i.value=''; renderPalette(''); setTimeout(()=>i.focus(),20); } }
+function closeModals() { document.querySelectorAll('.backdrop').forEach(b => b.classList.remove('open')); document.getElementById('menubarPopover').classList.remove('open'); }
+document.getElementById('paletteInput').addEventListener('input', e => renderPalette(e.target.value));
+
+/* CONTROLS */
+function setCalendarSet(s) {
+  state.set = s;
+  document.querySelectorAll('#setList .nav-row').forEach(r => r.classList.toggle('active', r.dataset.set === s));
+  renderView(); toast(`Calendar Set: ${s}`);
+}
+function togglePropose(force) {
+  state.propose = force !== undefined ? force : !state.propose;
+  if (!state.propose) state.proposed = [];
+  document.getElementById('proposeStrip').classList.toggle('active', state.propose);
+  renderView();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+  state.view = b.dataset.view;
+  document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('active', x === b));
+  renderView();
+});
+document.querySelectorAll('[data-span]').forEach(b => b.onclick = () => {
+  state.span = parseInt(b.dataset.span, 10);
+  document.querySelectorAll('[data-span]').forEach(x => x.classList.toggle('active', x === b));
+  renderView();
+});
+document.querySelectorAll('#setList .nav-row').forEach(r => r.onclick = () => setCalendarSet(r.dataset.set));
+document.querySelectorAll('[data-rtab]').forEach(b => b.onclick = () => { state.rtab = b.dataset.rtab; renderRightRail(); });
+document.getElementById('toggleLeft').onclick = () => document.getElementById('leftRail').classList.toggle('hidden');
+document.getElementById('toggleRight').onclick = () => document.getElementById('rightRail').classList.toggle('hidden');
+document.getElementById('btnToday').onclick = () => toast('Jumped to Today (Tue, Dec 15)');
+document.getElementById('btnPropose').onclick = () => togglePropose();
+document.getElementById('exitPropose').onclick = () => togglePropose(false);
+document.getElementById('copyProposed').onclick = () => {
+  if (!state.proposed.length) { toast('Click at least 1 open hour slot first'); return; }
+  const txt = state.proposed.map(p => `• ${DAYS[p.day].dow} Dec ${DAYS[p.day].num}, ${fmtHr(p.hour)}–${fmtHr(p.hour+1)} IST`).join('\n');
+  navigator.clipboard?.writeText(txt).catch(()=>{});
+  toast(`Copied ${state.proposed.length} proposed slot(s) to clipboard!`);
+  togglePropose(false);
+};
+document.getElementById('btnPalette').onclick = () => openModal('paletteModal');
+document.getElementById('btnSettings').onclick = () => openModal('settingsModal');
+document.getElementById('btnOnboarding').onclick = () => openModal('onboardingModal');
+document.getElementById('btnShowJoin').onclick = () => document.getElementById('joinBanner').classList.remove('hidden');
+document.getElementById('btnMenuBar').onclick = () => document.getElementById('menubarPopover').classList.toggle('open');
+document.getElementById('btnTheme').onclick = () => {
+  const h = document.documentElement;
+  h.dataset.theme = h.dataset.theme === 'dark' ? 'light' : 'dark';
+  toast(`Theme: ${h.dataset.theme}`);
+};
+document.getElementById('btnDensity').onclick = () => {
+  const h = document.documentElement;
+  h.dataset.density = h.dataset.density === 'compact' ? 'comfortable' : 'compact';
+  toast(`Density: ${h.dataset.density}`);
+};
+document.getElementById('btnSyncPill').onclick = () => {
+  state.offline = !state.offline;
+  const pill = document.getElementById('btnSyncPill');
+  pill.classList.toggle('offline', state.offline);
+  document.getElementById('syncDot').classList.toggle('warn', state.offline);
+  document.getElementById('syncLabel').textContent = state.offline ? 'Offline · Local Encrypted' : 'Synced · Mirrored 2m ago';
+  toast(state.offline ? 'Offline mode active — full editing works locally' : 'Back online — outbox drained');
+};
+document.querySelectorAll('.backdrop').forEach(b => b.addEventListener('click', e => { if (e.target === b) closeModals(); }));
+
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openModal('paletteModal'); return; }
+  if (e.key === 'Escape') { closeModals(); togglePropose(false); return; }
+  if (['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'n' || k === 'c') { e.preventDefault(); nlpInput.focus(); }
+  else if (k === '1' || k === 'd') document.querySelector('[data-view="day"]').click();
+  else if (k === '2' || k === 'w') document.querySelector('[data-view="week"]').click();
+  else if (k === '3' || k === 'm') document.querySelector('[data-view="month"]').click();
+  else if (k === '4' || k === 'a') document.querySelector('[data-view="agenda"]').click();
+  else if (k === 'p') togglePropose();
+  else if (k === '[') document.getElementById('toggleLeft').click();
+  else if (k === ']') document.getElementById('toggleRight').click();
+});
+
+renderMiniMonth(); renderCalendars(); renderView(); renderRightRail();
+</script>
+</body>
+</html>

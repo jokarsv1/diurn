@@ -1,0 +1,71 @@
+name: Diurn CI (Core, Frontend, macOS & Windows)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-core:
+    name: Rust Core (Unit, 520-NLP, DST/RRULE, Sync Harness, 100k Perf)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy lints (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run all core tests (NLP 520, DST/RRULE props, 2-device sync, 100k perf)
+        run: cargo test --workspace -- --nocapture
+
+  frontend:
+    name: React 19 + TypeScript UI (Typecheck, Vitest, Vite Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile || pnpm install
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  tauri-desktop:
+    name: Tauri 2 Desktop Build (${{ matrix.os }})
+    needs: [rust-core, frontend]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+      - run: pnpm install
+      - run: pnpm build
+      - name: Check Tauri 2 Rust desktop shell
+        working-directory: src-tauri
+        run: cargo check --all-targets

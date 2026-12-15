@@ -1,0 +1,28 @@
+# Build & runtime outputs
+node_modules/
+target/
+dist/
+.DS_Store
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+.env
+.env.*
+
+# Ignore host home directory dotfiles/dirs
+.android/
+.bash_history
+.bash_logout
+.bashrc
+.cache/
+.cargo/
+.config/
+.gemini/
+.gitconfig
+.gradle/
+.local/
+.npm/
+.profile
+.rustup/
+.ssh/
+.wget-hsts
