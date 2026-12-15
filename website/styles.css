@@ -612,6 +612,13 @@ tr:last-child td { border-bottom: none; }
   color: var(--ink-2);
   transition: max-height 260ms ease, padding 260ms ease;
 }
+.faq-plus {
+  display: inline-block;
+  font-size: 20px;
+  line-height: 1;
+  transition: transform 220ms ease;
+}
+.faq-item.open .faq-plus { transform: rotate(45deg); color: var(--indigo); }
 .faq-item.open .faq-a { max-height: 220px; padding: 0 22px 18px; }
 
 footer {

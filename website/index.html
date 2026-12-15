@@ -201,7 +201,7 @@
                 <div class="stat-label">520-Phrase Golden NLP</div>
               </div>
               <div class="stat-tile">
-                <div class="stat-num" data-target="0" data-decimals="0" data-suffix="$">0$</div>
+                <div class="stat-num" data-target="0" data-decimals="0" data-prefix="$" data-suffix="">$0</div>
                 <div class="stat-label">Cloud Server Cost</div>
               </div>
             </div>
@@ -334,7 +334,7 @@
           <div id="dl-mac-arm" class="dl-card">
             <span class="rec-tag">macOS · Apple Silicon</span>
             <h3>macOS (M1 / M2 / M3 / M4)</h3>
-            <p style="font-size:13.5px;color:var(--ink-2);">Universal native `.dmg` with macOS Keychain, Menu Bar countdown, and EventKit.</p>
+            <p style="font-size:13.5px;color:var(--ink-2);">Universal native <code>.dmg</code> with macOS Keychain, Menu Bar countdown, and EventKit.</p>
             <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener" class="cta-btn cta-primary" style="justify-content:center;margin-top:auto;">
               Download .dmg (ARM64) →
             </a>
@@ -383,25 +383,25 @@
 
         <div class="faq-list reveal">
           <div class="faq-item open">
-            <button class="faq-q"><span>How does Diurn sync without any Diurn servers?</span><span>+</span></button>
+            <button class="faq-q"><span>How does Diurn sync without any Diurn servers?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
               Diurn talks directly from your Mac or Windows PC to Google Calendar, Microsoft Graph, and Apple iCloud CalDAV using OAuth PKCE or app-specific passwords stored solely in your OS Keychain. There is no middleman server reading or storing your schedule.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span>Does natural-language scheduling require an AI API key?</span><span>+</span></button>
+            <button class="faq-q"><span>Does natural-language scheduling require an AI API key?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
               Never. Diurn's built-in Rust parser runs 100% offline in under 0.5 ms with a 100% pass rate on our 520-phrase test suite (including US, UK, and Indian English idioms). BYO-AI is completely optional and turned off by default.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span>What happens if I edit the same event offline on my Mac and Windows PC?</span><span>+</span></button>
+            <button class="faq-q"><span>What happens if I edit the same event offline on my Mac and Windows PC?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
               Non-overlapping edits (e.g., changing the location on Mac and title on Windows) auto-merge cleanly via 3-way field merge. True same-field conflicts are surfaced side-by-side so you choose which version wins — zero silent overwrites, zero lost events.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span>How does Diurn stay free and open source?</span><span>+</span></button>
+            <button class="faq-q"><span>How does Diurn stay free and open source?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
               The entire core calendar, offline NLP, Top-3 sync, and task time-blocking are MIT open source forever. Because we run zero user servers, our hosting cost is near zero; an optional offline-verified one-time Pro pack funds ongoing development.
             </div>

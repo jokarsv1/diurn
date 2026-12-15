@@ -30,6 +30,7 @@
     if (el.dataset.counted === 'true') return;
     el.dataset.counted = 'true';
     const target = parseFloat(el.dataset.target || '0');
+    const prefix = el.dataset.prefix || '';
     const suffix = el.dataset.suffix || '';
     const decimals = parseInt(el.dataset.decimals || '0', 10);
     const duration = prefersReduced ? 1 : 950;
@@ -38,7 +39,7 @@
       const t = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - t, 3);
       const val = target * eased;
-      el.textContent = `${val.toFixed(decimals)}${suffix}`;
+      el.textContent = `${prefix}${val.toFixed(decimals)}${suffix}`;
       if (t < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);

@@ -572,7 +572,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             title="Menu Bar / System Tray"
             onClick={() => setMenuBarOpen((v) => !v)}
           >
-            ⏱ 4m
+            ⏱ 2m
           </button>
           <button
             className="btn btn-outline"
@@ -859,10 +859,11 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                         )}
                         {dayEvs.map((ev) => {
                           const cal = calendars.find((c) => c.id === ev.calendarId) ?? calendars[0]!;
+                          const isShort = ev.durationHours <= 0.5;
                           return (
                             <button
                               key={ev.id}
-                              className={`event-chip ${cal.colorToken} ${ev.isMirroredShadow ? 'mirrored' : ''} ${selectedEventId === ev.id ? 'selected' : ''}`}
+                              className={`event-chip ${cal.colorToken} ${isShort ? 'short' : ''} ${ev.isMirroredShadow ? 'mirrored' : ''} ${selectedEventId === ev.id ? 'selected' : ''}`}
                               style={{
                                 top: `calc((${ev.startHour} - 8) * var(--hour-h))`,
                                 height: `calc(${ev.durationHours} * var(--hour-h) - 4px)`,
@@ -880,9 +881,11 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                               </div>
                               <div className="ev-meta tabular">
                                 <span>
-                                  {fmtHour(ev.startHour)}–{fmtHour(ev.startHour + ev.durationHours)}
+                                  {isShort
+                                    ? fmtHour(ev.startHour)
+                                    : `${fmtHour(ev.startHour)}–${fmtHour(ev.startHour + ev.durationHours)}`}
                                 </span>
-                                {ev.videoProvider && <span>📹 {ev.videoProvider}</span>}
+                                {!isShort && ev.videoProvider && <span>📹 {ev.videoProvider}</span>}
                               </div>
                             </button>
                           );
@@ -1233,7 +1236,12 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
 
       {/* FLOATING JOIN-CALL BANNER */}
       {joinBannerOpen && (
-        <div className="join-banner" role="region" aria-label="Upcoming meeting join alert">
+        <div
+          className="join-banner"
+          style={{ right: rightOpen ? 324 : 20 }}
+          role="region"
+          aria-label="Upcoming meeting join alert"
+        >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--cal-teal-bar)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               📹 Starting in 2 min · Zoom
@@ -1273,7 +1281,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
         <div className="menubar-popover" role="dialog" aria-label="Menu bar agenda popover">
           <div style={{ padding: '14px 16px', background: 'var(--accent-primary-tint)', borderBottom: '1px solid var(--border-hairline)' }}>
             <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent-primary)', textTransform: 'uppercase' }}>
-              Up Next · in 4 min
+              Up Next · in 2 min
             </div>
             <div style={{ fontWeight: 700, fontSize: 14.5, margin: '3px 0' }}>
               🚀 Product Architecture Review

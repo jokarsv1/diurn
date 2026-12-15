@@ -166,11 +166,13 @@ kbd {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 5px;
   background: var(--bg-hover);
   border: 1px solid var(--border-subtle);
   color: var(--ink-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* TOPBAR */
@@ -301,11 +303,11 @@ kbd {
   width: 246px;
   background: var(--bg-surface);
   border-right: 1px solid var(--border-hairline);
-  padding: 14px;
+  padding: 10px 12px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 11px;
   flex-shrink: 0;
 }
 .right-rail {
@@ -322,7 +324,7 @@ kbd {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-muted);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -333,10 +335,10 @@ kbd {
   background: var(--bg-elevated);
   border: 1px solid var(--border-hairline);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 9px 11px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 6px;
   box-shadow: var(--shadow-sm);
 }
 .focus-bar {
@@ -350,9 +352,9 @@ kbd {
 .focus-bar-meet { background: var(--cal-teal-bar); transition: width var(--motion-spring); }
 
 /* MINI MONTH */
-.mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11px; }
-.mini-dow { color: var(--ink-muted); font-weight: 700; padding: 2px 0; font-size: 10px; }
-.mini-day { height: 25px; display: grid; place-items: center; border-radius: 7px; cursor: pointer; font-weight: 500; transition: background var(--motion-fast); }
+.mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; text-align: center; font-size: 11px; }
+.mini-dow { color: var(--ink-muted); font-weight: 700; padding: 1px 0; font-size: 10px; }
+.mini-day { height: 22px; display: grid; place-items: center; border-radius: 6px; cursor: pointer; font-weight: 500; transition: background var(--motion-fast); }
 .mini-day:hover { background: var(--bg-hover); }
 .mini-day.muted { color: var(--ink-muted); }
 .mini-day.in-week { background: var(--accent-primary-tint); }
@@ -534,8 +536,17 @@ kbd {
   border: 1px dashed var(--border-subtle);
   border-left: 3.5px solid var(--cal-slate-bar);
 }
+.event-chip.short {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 7px;
+}
+.event-chip.short .ev-meta { margin-top: 0; flex-shrink: 0; }
 .ev-title { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
-.ev-meta { font-size: 10.5px; opacity: 0.88; display: flex; align-items: center; gap: 5px; margin-top: 1px; }
+.ev-meta { font-size: 10.5px; opacity: 0.88; display: flex; align-items: center; gap: 5px; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .propose-slot {
   position: absolute;
   left: 4px; right: 6px;
