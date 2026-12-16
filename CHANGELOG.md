@@ -11,11 +11,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - CI runs the 100k-event performance test in release mode (fixes a flaky debug-mode failure) and uses the pnpm version pinned in `package.json`.
 
 ### Added
+- **Your real calendars (M1):** Diurn reads and writes the calendars already on your Mac (iCloud, Google, Exchange and others) through Apple's EventKit. A "Connect calendars" card asks for permission once; denied or add-only access shows a button to System Settings. Calendars you hide are remembered.
+- Quick add (the magic bar) saves straight into your Mac calendar, using the offline Rust parser for dates such as "lunch with Priya Fri 1pm".
+- Editing an event's title or notes in the inspector saves back to the calendar; Delete removes the event (one occurrence of a repeating event). Read-only calendars can't be edited.
+- Real dates everywhere: the week view opens on the current week, with ‹ › buttons, ← → (or J/K) and T for Today. Month, day, agenda, mini-month and week number all follow real dates. All-day events show under the date.
+- The grid covers the full day and opens scrolled to 7:30 AM; the now-line follows the clock.
+- The join banner, menu-bar popover and ⌘⇧J use your actual next meeting and open its Zoom, Meet, Teams or Webex link.
+- Time-zone columns use your Mac's zone plus a second zone, with correct daylight-saving offsets.
+- Tauri capabilities file (opener limited to https, mailto, Zoom/Teams links and System Settings), `Info.plist` calendar usage text, and calendar entitlement.
 - Original Diurn app icon (`design/app-icon.svg`) and generated macOS icon set.
 - `@tauri-apps/cli` and a CI job that builds an unsigned test DMG for macOS on every push to `main`.
 
 ### Fixed
 - Escape now closes the trial and licence dialog.
+- Website deploy: Pages actions upgraded to current versions (the old pair could not find each other's upload).
+- The browser preview is labelled "Demo data" and its sample events sit on today instead of a fixed December week.
 
 ## [0.1.0] - 2026-12-15
 

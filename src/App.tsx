@@ -9,7 +9,29 @@ import {
   TrialLicenseModal,
   type TrialLicenseState,
 } from './components/TrialLicenseModal';
-import { invokeTauri, parseNlpLocal } from './lib/ipc';
+import {
+  appleCalendar,
+  occurrenceKey,
+  parseOccurrenceKey,
+  toCalendarEvents,
+  toCalendarInfos,
+  type CalendarPermission,
+  type NewAppleEvent,
+} from './lib/apple';
+import {
+  addDays,
+  buildMonthGrid,
+  buildWeekDays,
+  defaultSecondaryZone,
+  diffDays,
+  formatHourInZone,
+  isoWeek,
+  localTimeZone,
+  rangeTitle,
+  startOfWeek,
+  zoneLabel,
+} from './lib/dates';
+import { invokeTauri, isTauriRuntime, parseNlpLocal } from './lib/ipc';
 import {
   checkProposeSlotGuardrailLocal,
   evaluateGuardrailsLocal,
@@ -35,17 +57,12 @@ import type {
   WeekSpan,
 } from './lib/types';
 
-const DAYS = [
-  { dow: 'Mon', num: 14, weather: '☀️ 27°', today: false },
-  { dow: 'Tue', num: 15, weather: '⛅ 26°', today: true },
-  { dow: 'Wed', num: 16, weather: '☀️ 28°', today: false },
-  { dow: 'Thu', num: 17, weather: '🌦 24°', today: false },
-  { dow: 'Fri', num: 18, weather: '☀️ 27°', today: false },
-  { dow: 'Sat', num: 19, weather: '☀️ 29°', today: false },
-  { dow: 'Sun', num: 20, weather: '⛅ 28°', today: false },
-] as const;
+// Sample weather for the demo week (browser preview). Real weather arrives with Open-Meteo in M2.
+const DEMO_WEATHER = ['☀️ 27°', '⛅ 26°', '☀️ 28°', '🌦 24°', '☀️ 27°', '☀️ 29°', '⛅ 28°'] as const;
 
-const HOURS = Array.from({ length: 14 }, (_, i) => i + 8); // 08:00..21:00
+const FIRST_HOUR = 0;
+const HOURS = Array.from({ length: 24 }, (_, i) => i + FIRST_HOUR); // full day; the grid scrolls to the morning on open
+const DAY_SCROLL_HOUR = 7.5;
 const EMOJI_BADGES = ['✨', '🎧', '☕', '🧘', '🦷', '✈️', '🎉', '💼'] as const;
 
 const INITIAL_CALENDARS: CalendarInfo[] = [
@@ -93,11 +110,6 @@ function fmtHour(h: number): string {
   return mm ? `${h12}:${String(mm).padStart(2, '0')} ${suf}` : `${h12} ${suf}`;
 }
 
-function fmtPstHour(istHour: number): string {
-  const pst = ((istHour - 13.5) + 24) % 24;
-  return fmtHour(pst);
-}
-
 function shouldOpenOnboardingByDefault(): boolean {
   if (typeof window === 'undefined') return false;
   if (typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)) return false;
@@ -133,7 +145,11 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
   });
 
   const [activeSetId, setActiveSetId] = useState<string>('all');
-  const [events, setEvents] = useState<CalendarEvent[]>(INITIAL_EVENTS);
+  // Demo events are anchored so their "Tuesday" lands on today.
+  const [events, setEvents] = useState<CalendarEvent[]>(() => {
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    return INITIAL_EVENTS.map((e) => ({ ...e, dayOffset: Math.min(6, Math.max(0, e.dayOffset - 1 + todayIdx)) }));
+  });
   const [tasks, setTasks] = useState<TaskRecord[]>(INITIAL_TASKS);
   const [quickTaskDraft, setQuickTaskDraft] = useState('');
   const [selectedEventId, setSelectedEventId] = useState<string>('e2');
@@ -181,6 +197,28 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
+  // ---- Real dates (M1) ----------------------------------------------------
+  const [now, setNow] = useState(() => new Date());
+  const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
+  const [dayIndex, setDayIndex] = useState(() => (new Date().getDay() + 6) % 7);
+  const userTz = useMemo(() => localTimeZone(), []);
+  const secondaryTz = useMemo(() => defaultSecondaryZone(userTz), [userTz]);
+  const gridScrollRef = useRef<HTMLDivElement>(null);
+
+  // ---- Apple Calendar (EventKit) -------------------------------------------
+  const inMacApp = isTauriRuntime();
+  const [calPermission, setCalPermission] = useState<CalendarPermission | null>(null);
+  const appleMode = calPermission === 'full_access';
+  const [appleLoading, setAppleLoading] = useState(false);
+  const [hiddenCalendarIds, setHiddenCalendarIds] = useState<Set<string>>(() => {
+    try {
+      const raw = window.localStorage.getItem('diurn_hidden_calendars_v1');
+      return new Set<string>(raw ? (JSON.parse(raw) as string[]) : []);
+    } catch {
+      return new Set<string>();
+    }
+  });
+
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({
     offline: false,
     syncing: false,
@@ -223,6 +261,193 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
     };
   }, []);
 
+  // ---- Real dates ----------------------------------------------------------
+  const DAYS = useMemo(
+    () =>
+      buildWeekDays(weekStart, now).map((d, i) => ({
+        ...d,
+        weather: !appleMode && diffDays(startOfWeek(now), weekStart) === 0 ? DEMO_WEATHER[i] ?? '' : '',
+      })),
+    [weekStart, now, appleMode]
+  );
+  /** Offset of today from the visible week's Monday (may be outside 0..6). */
+  const todayOffset = diffDays(weekStart, now);
+  const isCurrentWeek = todayOffset >= 0 && todayOffset <= 6;
+  const monthAnchor = useMemo(() => addDays(weekStart, Math.min(Math.max(dayIndex, 0), 6)), [weekStart, dayIndex]);
+  const headerTitle =
+    view === 'month'
+      ? rangeTitle(monthAnchor, monthAnchor)
+      : view === 'day'
+        ? monthAnchor.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+        : rangeTitle(weekStart, addDays(weekStart, weekSpan - 1));
+  const offsetToDate = (offset: number) => addDays(weekStart, offset);
+  const fmtDayLabel = (offset: number) =>
+    offsetToDate(offset).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const offsetToMs = (offset: number, hour: number) =>
+    offsetToDate(offset).getTime() + Math.round(hour * 3_600_000);
+
+  // Keep "now" fresh for the now-line and today highlight.
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  // Open the grid at the start of the working day instead of midnight.
+  useEffect(() => {
+    const el = gridScrollRef.current;
+    if (!el) return;
+    const hourPx = el.scrollHeight / HOURS.length;
+    el.scrollTop = Math.max(0, (DAY_SCROLL_HOUR - FIRST_HOUR) * hourPx);
+  }, [view]);
+
+  const goToday = () => {
+    const today = new Date();
+    setNow(today);
+    setWeekStart(startOfWeek(today));
+    setDayIndex((today.getDay() + 6) % 7);
+  };
+
+  const goRelative = (dir: 1 | -1) => {
+    if (view === 'day') {
+      const next = dayIndex + dir;
+      if (next < 0) {
+        setWeekStart((w) => addDays(w, -7));
+        setDayIndex(6);
+      } else if (next > 6) {
+        setWeekStart((w) => addDays(w, 7));
+        setDayIndex(0);
+      } else {
+        setDayIndex(next);
+      }
+    } else if (view === 'month') {
+      const target = new Date(monthAnchor.getFullYear(), monthAnchor.getMonth() + dir, 1);
+      setWeekStart(startOfWeek(target));
+      setDayIndex((target.getDay() + 6) % 7);
+    } else {
+      setWeekStart((w) => addDays(w, 7 * dir));
+    }
+  };
+
+  const goTodayRef = useRef(goToday);
+  goTodayRef.current = goToday;
+  const goRelativeRef = useRef(goRelative);
+  goRelativeRef.current = goRelative;
+
+  const jumpToDate = (d: Date) => {
+    setWeekStart(startOfWeek(d));
+    setDayIndex((d.getDay() + 6) % 7);
+  };
+
+  // ---- Apple Calendar loading ------------------------------------------------
+  const [refreshTick, setRefreshTick] = useState(0);
+  const refreshApple = () => setRefreshTick((t) => t + 1);
+
+  useEffect(() => {
+    if (!inMacApp) return;
+    void appleCalendar
+      .status()
+      .then((st) => setCalPermission(st))
+      .catch(() => setCalPermission('unsupported'));
+  }, [inMacApp]);
+
+  // Pick up changes made in Apple Calendar or on other devices.
+  useEffect(() => {
+    if (!appleMode) return;
+    const onFocus = () => refreshApple();
+    window.addEventListener('focus', onFocus);
+    const id = window.setInterval(refreshApple, 120_000);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      window.clearInterval(id);
+    };
+  }, [appleMode]);
+
+  const loadRange = useMemo(() => {
+    if (view === 'month') {
+      const grid = buildMonthGrid(monthAnchor, new Date());
+      return { start: grid[0]!.date, end: addDays(grid[grid.length - 1]!.date, 1) };
+    }
+    return { start: weekStart, end: addDays(weekStart, 7) };
+  }, [view, monthAnchor, weekStart]);
+
+  useEffect(() => {
+    if (!appleMode) return;
+    let cancelled = false;
+    setAppleLoading(true);
+    (async () => {
+      try {
+        const [cals, evs] = await Promise.all([
+          appleCalendar.listCalendars(),
+          appleCalendar.eventsInRange(loadRange.start.getTime(), loadRange.end.getTime()),
+        ]);
+        if (cancelled) return;
+        setCalendars(toCalendarInfos(cals ?? [], hiddenCalendarIds));
+        setEvents(toCalendarEvents(evs ?? [], weekStart, userTz));
+      } catch (err) {
+        if (!cancelled) showToast(`Couldn't read your calendars: ${String(err)}`);
+      } finally {
+        if (!cancelled) setAppleLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // hiddenCalendarIds is applied on load only; toggles update state directly.
+  }, [appleMode, loadRange, weekStart, userTz, refreshTick]);
+
+  // Remember which Apple calendars the user hid.
+  useEffect(() => {
+    if (!appleMode) return;
+    const hidden = new Set(calendars.filter((c) => !c.isVisible).map((c) => c.id));
+    setHiddenCalendarIds(hidden);
+    try {
+      window.localStorage.setItem('diurn_hidden_calendars_v1', JSON.stringify([...hidden]));
+    } catch {
+      // storage may be unavailable; visibility then resets on restart
+    }
+  }, [appleMode, calendars]);
+
+  const connectAppleCalendar = async () => {
+    try {
+      const st = await appleCalendar.requestAccess();
+      setCalPermission(st);
+      if (st === 'full_access') {
+        setSelectedEventId('');
+        showToast('Connected to your Mac calendars');
+      } else if (st === 'denied' || st === 'restricted') {
+        showToast('Calendar access is off. Turn it on in System Settings → Privacy & Security → Calendars.');
+      } else if (st === 'write_only') {
+        showToast('Diurn needs Full Access to show your events. Change it in System Settings → Privacy & Security → Calendars.');
+      }
+    } catch (err) {
+      showToast(`Couldn't ask for calendar access: ${String(err)}`);
+    }
+  };
+
+  const openCalendarPrivacySettings = () => {
+    void invokeTauri('plugin:opener|open_url', {
+      url: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars',
+    }).catch(() => {});
+  };
+
+  const openLink = (url: string) => {
+    if (inMacApp) {
+      void invokeTauri('plugin:opener|open_url', { url }).catch(() => showToast(`Couldn't open ${url}`));
+    } else {
+      window.open(url, '_blank', 'noopener');
+    }
+  };
+
+  const calendarSets: CalendarSetInfo[] = useMemo(
+    () =>
+      appleMode
+        ? [{ id: 'all', name: 'All Calendars', shortcutSlot: 1, calendarIds: calendars.map((c) => c.id) }]
+        : INITIAL_SETS,
+    [appleMode, calendars]
+  );
+  const calendarSetsRef = useRef(calendarSets);
+  calendarSetsRef.current = calendarSets;
+
   const parsedBooking = useMemo(() => {
     if (!nlpText.trim()) return null;
     return parseBookingConfirmationLocal(nlpText);
@@ -230,12 +455,12 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
 
   const parsedPreview = useMemo(() => {
     if (!nlpText.trim() || parsedBooking) return null;
-    return parseNlpLocal(nlpText, dismissedTokens);
-  }, [nlpText, dismissedTokens, parsedBooking]);
+    return parseNlpLocal(nlpText, dismissedTokens, todayOffset);
+  }, [nlpText, dismissedTokens, parsedBooking, todayOffset]);
 
   const activeSet = useMemo(
-    () => INITIAL_SETS.find((s) => s.id === activeSetId) ?? INITIAL_SETS[0]!,
-    [activeSetId]
+    () => calendarSets.find((s) => s.id === activeSetId) ?? calendarSets[0]!,
+    [activeSetId, calendarSets]
   );
 
   const visibleEvents = useMemo(() => {
@@ -244,11 +469,38 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
         .filter((c) => c.isVisible && activeSet.calendarIds.includes(c.id))
         .map((c) => c.id)
     );
+    // Demo events belong to the current week only.
+    if (!appleMode && !isCurrentWeek) return [];
     return events.filter((e) => allowed.has(e.calendarId));
-  }, [calendars, activeSet, events]);
+  }, [calendars, activeSet, events, appleMode, isCurrentWeek]);
+
+  /** The next timed event today (for the join banner and menu-bar popover). */
+  const upNext = useMemo(() => {
+    const nowMs = now.getTime();
+    return (
+      visibleEvents
+        .filter((e) => !e.isAllDay && !e.isMirroredShadow && e.dayOffset === todayOffset)
+        .map((e) => ({ ev: e, startMs: offsetToMs(e.dayOffset, e.startHour), endMs: offsetToMs(e.dayOffset, e.startHour + e.durationHours) }))
+        .filter((x) => x.endMs > nowMs)
+        .sort((a, b) => a.startMs - b.startMs)[0] ?? null
+    );
+  }, [visibleEvents, now, todayOffset, weekStart]);
+  const joinNext = () => {
+    if (upNext?.ev.videoUrl) {
+      openLink(upNext.ev.videoUrl);
+      showToast(`Joining ${upNext.ev.title}`);
+    } else {
+      showToast('No upcoming video call today');
+    }
+  };
+  const joinNextRef = useRef(joinNext);
+  joinNextRef.current = joinNext;
+  const minsToNext = upNext ? Math.round((upNext.startMs - now.getTime()) / 60_000) : null;
+  const showJoinBanner =
+    joinBannerOpen && !!upNext?.ev.videoUrl && minsToNext !== null && minsToNext <= 10;
 
   const todayStats = useMemo(() => {
-    const todayEvs = visibleEvents.filter((e) => e.dayOffset === 1 && !e.isMirroredShadow);
+    const todayEvs = visibleEvents.filter((e) => e.dayOffset === todayOffset && !e.isAllDay && !e.isMirroredShadow);
     const focusHours = todayEvs
       .filter((e) => e.calendarId === 'focus')
       .reduce((acc, e) => acc + e.durationHours, 0);
@@ -256,7 +508,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       .filter((e) => e.calendarId !== 'focus')
       .reduce((acc, e) => acc + e.durationHours, 0);
     const total = Math.max(0.5, focusHours + callHours);
-    const evalRes = evaluateGuardrailsLocal(1, todayEvs, guardrails);
+    const evalRes = evaluateGuardrailsLocal(todayOffset, todayEvs, guardrails);
     return {
       focusHours,
       callHours,
@@ -264,15 +516,107 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       callPct: Math.round((callHours / total) * 100),
       guardrail: evalRes,
     };
-  }, [visibleEvents, guardrails]);
+  }, [visibleEvents, guardrails, todayOffset]);
 
   const selectedEvent = useMemo(
-    () => events.find((e) => e.id === selectedEventId) ?? events[0] ?? null,
-    [events, selectedEventId]
+    () => events.find((e) => e.id === selectedEventId) ?? (appleMode ? null : events[0] ?? null),
+    [events, selectedEventId, appleMode]
   );
+  const selectedCalendar = selectedEvent ? calendars.find((c) => c.id === selectedEvent.calendarId) : undefined;
+  const selectedEventReadOnly = !!selectedCalendar?.isReadOnly;
+
+  /** Quick add straight into the user's Mac calendars. */
+  const commitPhraseApple = async (raw: string) => {
+    try {
+      const booking = parseBookingConfirmationLocal(raw);
+      let req: NewAppleEvent;
+      if (booking) {
+        req = {
+          title: `${booking.emoji} ${booking.title}`,
+          start_ms: offsetToMs(booking.dayOffset, booking.startHour),
+          end_ms: offsetToMs(booking.dayOffset, booking.startHour + booking.durationHours),
+          location: booking.location ?? null,
+          notes: booking.notes || null,
+        };
+      } else {
+        const parsed = await appleCalendar.parse(raw, userTz);
+        if (!parsed) return;
+        if (parsed.is_task) {
+          const newTask: TaskRecord = {
+            id: `task-${Date.now()}`,
+            source: 'Local',
+            title: parsed.title,
+            estimatedHours: Math.max(0.25, (parsed.end_epoch_ms - parsed.start_epoch_ms) / 3_600_000),
+            done: false,
+          };
+          setTasks((prev) => [newTask, ...prev]);
+          setRightTab('tasks');
+          showToast(`Task added: "${newTask.title}"`);
+          return;
+        }
+        const hint = parsed.calendar_hint?.toLowerCase();
+        const cal = hint
+          ? calendars.find((c) => !c.isReadOnly && c.name.toLowerCase().includes(hint))
+          : undefined;
+        req = {
+          calendar_id: cal?.id ?? null,
+          title: parsed.title || raw.trim(),
+          start_ms: parsed.start_epoch_ms,
+          end_ms: parsed.end_epoch_ms,
+          all_day: parsed.all_day,
+          location: parsed.location,
+        };
+      }
+      const created = await appleCalendar.createEvent(req);
+      if (!created) return;
+      jumpToDate(new Date(created.start_ms));
+      setSelectedEventId(occurrenceKey(created));
+      setRightTab('inspector');
+      refreshApple();
+      showToast(
+        `Added "${created.title}" · ${new Date(created.start_ms).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`
+      );
+    } catch (err) {
+      showToast(`Couldn't add event: ${String(err)}`);
+    }
+  };
+
+  /** Saves an inspector edit back to the Mac calendar. */
+  const saveAppleEdit = async (ev: CalendarEvent, patch: { title?: string; notes?: string }) => {
+    const ref = parseOccurrenceKey(ev.id.split('#')[0]!);
+    if (!ref) return;
+    try {
+      await appleCalendar.updateEvent({ event_id: ref.eventId, occurrence_start_ms: ref.startMs, ...patch });
+      refreshApple();
+    } catch (err) {
+      showToast(`Couldn't save: ${String(err)}`);
+      refreshApple();
+    }
+  };
+
+  const deleteSelected = async (victim: CalendarEvent) => {
+    const ref = parseOccurrenceKey(victim.id.split('#')[0]!);
+    if (!ref) {
+      setEvents((prev) => prev.filter((ev) => ev.id !== victim.id));
+      showToast(`Deleted "${victim.title}"`, victim);
+      return;
+    }
+    try {
+      await appleCalendar.deleteEvent(ref.eventId, ref.startMs, 'this');
+      setEvents((prev) => prev.filter((ev) => !ev.id.startsWith(victim.id.split('#')[0]!)));
+      showToast(victim.rrule ? `Deleted this occurrence of "${victim.title}"` : `Deleted "${victim.title}"`);
+      refreshApple();
+    } catch (err) {
+      showToast(`Couldn't delete: ${String(err)}`);
+    }
+  };
 
   const commitPhrase = (raw: string, dismissed: string[] = []) => {
     if (!raw.trim()) return;
+    if (appleMode) {
+      void commitPhraseApple(raw);
+      return;
+    }
     // High-Impact #2: Auto-detect flight / hotel / train / restaurant confirmations offline (zero Gmail API)
     const booking = parseBookingConfirmationLocal(raw);
     if (booking) {
@@ -298,7 +642,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       return;
     }
 
-    const parsed = parseNlpLocal(raw, dismissed);
+    const parsed = parseNlpLocal(raw, dismissed, todayOffset);
     if (parsed.isTask) {
       const newTask: TaskRecord = {
         id: `task-${Date.now()}`,
@@ -361,7 +705,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
     setDismissedTokens([]);
   };
 
-  const handleTaskTimeBlock = (taskId: string, dayOffset = 1, hour = 13) => {
+  const handleTaskTimeBlock = (taskId: string, dayOffset = todayOffset, hour = 13) => {
     const task = tasks.find((t) => t.id === taskId);
     if (!task) return;
     const blockId = `tb-${Date.now()}`;
@@ -380,7 +724,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
     setEvents((prev) => [...prev, newEv]);
     setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, scheduledEventId: blockId } : t)));
     setSelectedEventId(blockId);
-    showToast(`Time-blocked "${task.title}" on ${DAYS[dayOffset]?.dow} at ${fmtHour(hour)}`);
+    showToast(`Time-blocked "${task.title}" on ${fmtDayLabel(dayOffset)} at ${fmtHour(hour)}`);
   };
 
   const addQuickTask = () => {
@@ -404,8 +748,8 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
     }
     const snippet = proposedSlots
       .map((s) => {
-        const d = DAYS[s.day]!;
-        return `• ${d.dow} Dec ${d.num}, ${fmtHour(s.hour)}–${fmtHour(s.hour + 1)} IST (${fmtPstHour(s.hour)} PST)`;
+        const day = offsetToDate(s.day);
+        return `• ${fmtDayLabel(s.day)}, ${fmtHour(s.hour)}–${fmtHour(s.hour + 1)} ${zoneLabel(userTz, day)} (${formatHourInZone(day, s.hour, secondaryTz)} ${zoneLabel(secondaryTz, day)})`;
       })
       .join('\n');
     navigator.clipboard?.writeText(snippet).catch(() => {});
@@ -480,13 +824,13 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       }
       if (mod && e.shiftKey && e.key.toLowerCase() === 'j') {
         e.preventDefault();
-        showToast('Launching Zoom deep link for Product Architecture Review...');
+        joinNextRef.current();
         return;
       }
       if (mod && e.shiftKey && ['1', '2', '3'].includes(e.key)) {
         e.preventDefault();
         const slot = parseInt(e.key, 10);
-        const found = INITIAL_SETS.find((s) => s.shortcutSlot === slot);
+        const found = calendarSetsRef.current.find((s) => s.shortcutSlot === slot);
         if (found) {
           setActiveSetId(found.id);
           showToast(`Calendar Set: ${found.name}`);
@@ -518,7 +862,11 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       else if (k === 'w' || (shortcutPreset === 'google_notion' && k === '2')) setView('week');
       else if (k === 'm' || (shortcutPreset === 'google_notion' && k === '3')) setView('month');
       else if (k === 'a' || (shortcutPreset === 'google_notion' && k === '4')) setView('agenda');
-      else if (k === 't') showToast('Jumped to Today — Tue, Dec 15, 2026');
+      else if (k === 't') goTodayRef.current();
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || k === 'j' || k === 'k') {
+        e.preventDefault();
+        goRelativeRef.current(e.key === 'ArrowRight' || k === 'j' ? 1 : -1);
+      }
       else if (k === 'p') setProposeMode((v) => !v);
     };
     window.addEventListener('keydown', onKeyDown);
@@ -550,8 +898,13 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
     return { tzResult, matchedEvents };
   }, [paletteQuery, events]);
 
-  const cols = view === 'day' ? [DAYS[1]] : DAYS.slice(0, weekSpan);
-  const colIndices = view === 'day' ? [1] : Array.from({ length: weekSpan }, (_, i) => i);
+  const cols = view === 'day' ? [DAYS[dayIndex]!] : DAYS.slice(0, weekSpan);
+  const colIndices = view === 'day' ? [dayIndex] : Array.from({ length: weekSpan }, (_, i) => i);
+  const nowHour = now.getHours() + now.getMinutes() / 60;
+  const miniMonth = buildMonthGrid(monthAnchor, now);
+  const monthGrid = view === 'month' ? buildMonthGrid(monthAnchor, now) : [];
+  const localZoneLabel = zoneLabel(userTz, now);
+  const secondaryZoneLabel = zoneLabel(secondaryTz, now);
 
   return (
     <>
@@ -565,12 +918,17 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             <span className="brand-mark">D</span>
             Diurn
           </div>
-          <button
-            className="btn btn-outline"
-            onClick={() => showToast('Jumped to Today — Tue Dec 15')}
-          >
+          <button className="btn btn-outline" onClick={goToday} title="Go to today (T)">
             Today <kbd>T</kbd>
           </button>
+          <div className="seg" aria-label="Move between dates">
+            <button aria-label={`Previous ${view === 'month' ? 'month' : view === 'day' ? 'day' : 'week'}`} title="Previous (←)" onClick={() => goRelative(-1)}>
+              ‹
+            </button>
+            <button aria-label={`Next ${view === 'month' ? 'month' : view === 'day' ? 'day' : 'week'}`} title="Next (→)" onClick={() => goRelative(1)}>
+              ›
+            </button>
+          </div>
           <div className="seg" role="tablist" aria-label="Calendar Views">
             {(['day', 'week', 'month', 'agenda'] as ViewMode[]).map((v) => (
               <button
@@ -584,7 +942,15 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
               </button>
             ))}
           </div>
-          <span className="month-title tabular">December 2026</span>
+          <span className="month-title tabular" aria-live="polite">
+            {headerTitle}
+            {appleLoading && <span style={{ marginLeft: 8, fontSize: 11, color: 'var(--ink-muted)' }}>Syncing…</span>}
+          </span>
+          {!appleMode && (
+            <span className="chip amber" title="Showing sample events. Connect your Mac calendars to see your own.">
+              Demo data
+            </span>
+          )}
         </div>
 
         <div className="topbar-group">
@@ -722,11 +1088,39 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
               )}
             </div>
 
+            {/* CONNECT MAC CALENDARS */}
+            {inMacApp && !appleMode && (
+              <div className="connect-card" role="region" aria-label="Connect your calendars">
+                <div style={{ fontWeight: 800, fontSize: 13 }}>📆 Bring in your calendars</div>
+                <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+                  {calPermission === 'denied' || calPermission === 'restricted'
+                    ? 'Calendar access is off for Diurn. Turn it on in System Settings, then come back.'
+                    : calPermission === 'write_only'
+                      ? 'Diurn has add-only access. Switch it to Full Access in System Settings to see your events.'
+                      : 'Diurn reads the iCloud, Google and Exchange calendars already on this Mac. Nothing leaves your device.'}
+                </div>
+                {calPermission === 'denied' || calPermission === 'restricted' || calPermission === 'write_only' ? (
+                  <button className="btn btn-primary" style={{ justifyContent: 'center' }} onClick={openCalendarPrivacySettings}>
+                    Open System Settings
+                  </button>
+                ) : (
+                  <button className="btn btn-primary" style={{ justifyContent: 'center' }} onClick={() => void connectAppleCalendar()}>
+                    Connect calendars
+                  </button>
+                )}
+                {(calPermission === 'denied' || calPermission === 'write_only') && (
+                  <button className="btn btn-outline" style={{ justifyContent: 'center' }} onClick={() => void appleCalendar.status().then((st) => setCalPermission(st))}>
+                    I&apos;ve turned it on
+                  </button>
+                )}
+              </div>
+            )}
+
             {/* MINI MONTH */}
             <div>
               <div className="section-label">
-                <span>December 2026</span>
-                <span className="tabular">W51</span>
+                <span>{monthAnchor.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</span>
+                <span className="tabular">W{isoWeek(weekStart)}</span>
               </div>
               <div className="mini-grid tabular">
                 {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d, i) => (
@@ -734,16 +1128,20 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                     {d}
                   </div>
                 ))}
-                <div className="mini-day muted">30</div>
-                {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
-                  <button
-                    key={d}
-                    className={`mini-day ${d === 15 ? 'today' : ''} ${d >= 14 && d <= 20 && d !== 15 ? 'in-week' : ''}`}
-                    onClick={() => showToast(`Selected Dec ${d}, 2026`)}
-                  >
-                    {d}
-                  </button>
-                ))}
+                {miniMonth.map((cell) => {
+                  const off = diffDays(weekStart, cell.date);
+                  const inWeek = off >= 0 && off <= 6;
+                  return (
+                    <button
+                      key={cell.date.toISOString()}
+                      className={`mini-day ${cell.today ? 'today' : ''} ${inWeek && !cell.today ? 'in-week' : ''} ${cell.inMonth ? '' : 'muted'}`}
+                      aria-label={cell.date.toDateString()}
+                      onClick={() => jumpToDate(cell.date)}
+                    >
+                      {cell.date.getDate()}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -753,7 +1151,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                 <span>Calendar Sets</span>
                 <kbd>{formatShortcut('Mod+Shift+1')}</kbd>
               </div>
-              {INITIAL_SETS.map((s) => (
+              {calendarSets.map((s) => (
                 <button
                   key={s.id}
                   className={`nav-row ${activeSetId === s.id ? 'active' : ''}`}
@@ -768,7 +1166,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             {/* CALENDARS */}
             <div>
               <div className="section-label">
-                <span>Calendars (Top 3)</span>
+                <span>Calendars</span>
                 <button style={{ color: 'var(--accent-primary)', fontWeight: 700 }} onClick={() => setSettingsOpen(true)}>
                   + Add
                 </button>
@@ -903,13 +1301,13 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
           {(view === 'week' || view === 'day') && (
             <>
               <div className="grid-header">
-                <div className="tz-head tabular">
-                  <span>PST</span>
-                  <span>IST</span>
+                <div className="tz-head tabular" title={`${secondaryTz} · ${userTz}`}>
+                  <span>{secondaryZoneLabel}</span>
+                  <span>{localZoneLabel}</span>
                 </div>
                 <div className="day-cols-head" style={{ gridTemplateColumns: `repeat(${cols.length}, 1fr)` }}>
-                  {cols.map((d) => (
-                    <div key={d.num} className="day-col-h">
+                  {cols.map((d, ci) => (
+                    <div key={d.date.toISOString()} className="day-col-h">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontSize: 11, fontWeight: 700, color: d.today ? 'var(--accent-primary)' : 'var(--ink-secondary)' }}>
                           {d.dow}
@@ -917,16 +1315,35 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                         <span style={{ fontSize: 11, color: 'var(--ink-muted)' }}>{d.weather}</span>
                       </div>
                       <span className={`date-num tabular ${d.today ? 'today' : ''}`}>{d.num}</span>
+                      {visibleEvents
+                        .filter((e) => e.isAllDay && e.dayOffset === colIndices[ci])
+                        .slice(0, 3)
+                        .map((ev) => {
+                          const cal = calendars.find((c) => c.id === ev.calendarId) ?? calendars[0]!;
+                          return (
+                            <button
+                              key={ev.id}
+                              className={`allday-chip ${selectedEventId === ev.id ? 'selected' : ''}`}
+                              style={{ borderLeftColor: cal.hexColor, background: `var(--cal-${cal.colorToken}-bg)`, color: `var(--cal-${cal.colorToken}-ink)` }}
+                              onClick={() => {
+                                setSelectedEventId(ev.id);
+                                setRightTab('inspector');
+                              }}
+                            >
+                              {ev.title}
+                            </button>
+                          );
+                        })}
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="grid-scroll">
+              <div className="grid-scroll" ref={gridScrollRef}>
                 <div className="tz-gutter tabular">
                   <div className="tz-col">
                     {HOURS.map((h) => (
-                      <div key={h} className="tz-hour">{fmtPstHour(h)}</div>
+                      <div key={h} className="tz-hour">{formatHourInZone(DAYS[view === 'day' ? dayIndex : 0]!.date, h, secondaryTz)}</div>
                     ))}
                   </div>
                   <div className="tz-col">
@@ -938,7 +1355,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
 
                 <div className="days-body" style={{ gridTemplateColumns: `repeat(${cols.length}, 1fr)` }}>
                   {colIndices.map((dayIdx) => {
-                    const dayEvs = visibleEvents.filter((e) => e.dayOffset === dayIdx);
+                    const dayEvs = visibleEvents.filter((e) => e.dayOffset === dayIdx && !e.isAllDay);
                     const propSlots = proposedSlots.filter((p) => p.day === dayIdx);
                     return (
                       <div key={dayIdx} className="day-col">
@@ -972,15 +1389,16 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                                     : [...prev, { day: dayIdx, hour: h }]
                                 );
                               } else {
-                                const dayName = DAYS[dayIdx]?.dow ?? 'Tue';
-                                setNlpText(`${dayName} ${fmtHour(h).toLowerCase().replace(' ', '')} `);
+                                const d = DAYS[dayIdx]!;
+                                const when = appleMode ? `${d.monthShort} ${d.num}` : d.dow;
+                                setNlpText(`${when} ${fmtHour(h).toLowerCase().replace(' ', '')} `);
                                 nlpRef.current?.focus();
                               }
                             }}
                           />
                         ))}
-                        {dayIdx === 1 && (
-                          <div className="now-line" style={{ top: 'calc((14.9 - 8) * var(--hour-h))' }} />
+                        {DAYS[dayIdx]?.today && (
+                          <div className="now-line" style={{ top: `calc((${nowHour} - ${FIRST_HOUR}) * var(--hour-h))` }} />
                         )}
                         {dayEvs.map((ev) => {
                           const cal = calendars.find((c) => c.id === ev.calendarId) ?? calendars[0]!;
@@ -990,7 +1408,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                               key={ev.id}
                               className={`event-chip ${cal.colorToken} ${isShort ? 'short' : ''} ${ev.isMirroredShadow ? 'mirrored' : ''} ${selectedEventId === ev.id ? 'selected' : ''}`}
                               style={{
-                                top: `calc((${ev.startHour} - 8) * var(--hour-h))`,
+                                top: `calc((${ev.startHour} - ${FIRST_HOUR}) * var(--hour-h))`,
                                 height: `calc(${ev.durationHours} * var(--hour-h) - 4px)`,
                                 left: ev.isMirroredShadow ? '50%' : '4px',
                               }}
@@ -1020,7 +1438,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                             key={`${p.day}-${p.hour}`}
                             className="propose-slot"
                             style={{
-                              top: `calc((${p.hour} - 8) * var(--hour-h))`,
+                              top: `calc((${p.hour} - ${FIRST_HOUR}) * var(--hour-h))`,
                               height: 'calc(1 * var(--hour-h) - 4px)',
                             }}
                           >
@@ -1052,29 +1470,33 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                   {d}
                 </div>
               ))}
-              {Array.from({ length: 35 }, (_, i) => {
-                const dayNum = i < 31 ? i + 1 : i - 30;
-                const dayEvents =
-                  dayNum >= 14 && dayNum <= 20
-                    ? visibleEvents.filter((e) => e.dayOffset === dayNum - 14)
-                    : [];
+              {monthGrid.map((cell) => {
+                const off = diffDays(weekStart, cell.date);
+                const dayEvents = visibleEvents
+                  .filter((e) => e.dayOffset === off)
+                  .sort((a, b) => Number(b.isAllDay) - Number(a.isAllDay) || a.startHour - b.startHour);
                 return (
-                  <div key={i} className="month-cell">
+                  <div
+                    key={cell.date.toISOString()}
+                    className="month-cell"
+                    onDoubleClick={() => {
+                      jumpToDate(cell.date);
+                      setView('day');
+                    }}
+                  >
                     <div
                       className="tabular"
                       style={{
                         fontSize: 12,
-                        fontWeight: dayNum === 15 ? 800 : 500,
-                        color:
-                          dayNum === 15
-                            ? 'var(--accent-primary)'
-                            : i >= 31
-                            ? 'var(--ink-muted)'
-                            : 'inherit',
+                        fontWeight: cell.today ? 800 : 500,
+                        color: cell.today ? 'var(--accent-primary)' : cell.inMonth ? 'inherit' : 'var(--ink-muted)',
                       }}
                     >
-                      {dayNum}
+                      {cell.date.getDate()}
                     </div>
+                    {dayEvents.length > 3 && (
+                      <div style={{ fontSize: 10.5, color: 'var(--ink-muted)', order: 99 }}>+{dayEvents.length - 3} more</div>
+                    )}
                     {dayEvents.slice(0, 3).map((ev) => {
                       const cal = calendars.find((c) => c.id === ev.calendarId) ?? calendars[0]!;
                       return (
@@ -1112,12 +1534,12 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
           {/* AGENDA VIEW */}
           {view === 'agenda' && (
             <div className="agenda-view">
-              {DAYS.slice(0, 5).map((d, idx) => {
+              {DAYS.slice(0, weekSpan).map((d, idx) => {
                 const list = visibleEvents
                   .filter((e) => e.dayOffset === idx)
-                  .sort((a, b) => a.startHour - b.startHour);
+                  .sort((a, b) => Number(b.isAllDay) - Number(a.isAllDay) || a.startHour - b.startHour);
                 return (
-                  <div key={d.num} style={{ marginBottom: 20 }}>
+                  <div key={d.date.toISOString()} style={{ marginBottom: 20 }}>
                     <div
                       style={{
                         fontFamily: 'var(--font-display)',
@@ -1130,7 +1552,8 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                         marginBottom: 8,
                       }}
                     >
-                      {d.dow}, Dec {d.num} · {d.weather} {d.today ? '· TODAY' : ''}
+                      {d.dow}, {d.monthShort} {d.num}
+                      {d.weather ? ` · ${d.weather}` : ''} {d.today ? '· TODAY' : ''}
                     </div>
                     {list.length ? (
                       list.map((ev) => {
@@ -1148,7 +1571,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                               className="tabular"
                               style={{ width: 132, color: 'var(--ink-secondary)', fontSize: 12, fontFamily: 'var(--font-mono)' }}
                             >
-                              {fmtHour(ev.startHour)} – {fmtHour(ev.startHour + ev.durationHours)}
+                              {ev.isAllDay ? 'All day' : `${fmtHour(ev.startHour)} – ${fmtHour(ev.startHour + ev.durationHours)}`}
                             </span>
                             <span className="swatch" style={{ background: cal.hexColor, height: 20, width: 4 }} />
                             <div style={{ flex: 1 }}>
@@ -1252,7 +1675,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                             <button
                               className="btn btn-outline"
                               style={{ height: 22, fontSize: 11, padding: '0 7px' }}
-                              onClick={() => handleTaskTimeBlock(t.id, 1, 13)}
+                              onClick={() => handleTaskTimeBlock(t.id, isCurrentWeek ? todayOffset : 0, 13)}
                             >
                               + Grid
                             </button>
@@ -1270,22 +1693,44 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                 <>
                   <div className="section-label" style={{ marginBottom: 0 }}>
                     <span>Event Details</span>
-                    <span className="tabular">{DAYS[selectedEvent.dayOffset]?.dow} Dec {DAYS[selectedEvent.dayOffset]?.num}</span>
+                    <span className="tabular">{fmtDayLabel(selectedEvent.dayOffset)}</span>
                   </div>
                   <input
                     className="field-input"
                     aria-label="Edit event title"
                     value={selectedEvent.title}
+                    readOnly={selectedEventReadOnly}
                     onChange={(e) => {
                       const val = e.target.value;
                       setEvents((prev) =>
                         prev.map((ev) => (ev.id === selectedEvent.id ? { ...ev, title: val } : ev))
                       );
                     }}
+                    onBlur={(e) => {
+                      if (appleMode && !selectedEventReadOnly && e.target.value.trim()) {
+                        void saveAppleEdit(selectedEvent, { title: e.target.value.trim() });
+                      }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                    }}
                   />
                   <div className="tabular" style={{ fontSize: 12, color: 'var(--ink-secondary)', fontFamily: 'var(--font-mono)' }}>
-                    {fmtHour(selectedEvent.startHour)} – {fmtHour(selectedEvent.startHour + selectedEvent.durationHours)} ({selectedEvent.timezone})
+                    {selectedEvent.isAllDay
+                      ? 'All day'
+                      : `${fmtHour(selectedEvent.startHour)} – ${fmtHour(selectedEvent.startHour + selectedEvent.durationHours)} (${selectedEvent.timezone})`}
+                    {selectedEvent.rrule ? ' · repeats' : ''}
                   </div>
+                  {selectedCalendar && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--ink-secondary)' }}>
+                      <span className="swatch" style={{ background: selectedCalendar.hexColor }} />
+                      {selectedCalendar.name}
+                      {selectedEventReadOnly ? ' · read-only' : ''}
+                    </div>
+                  )}
+                  {selectedEvent.location && (
+                    <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>📍 {selectedEvent.location}</div>
+                  )}
 
                   {!selectedEvent.isMirroredShadow && (
                     <div>
@@ -1316,14 +1761,18 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                     <button
                       className="btn btn-primary"
                       style={{ justifyContent: 'center' }}
-                      onClick={() => showToast(`Launching ${selectedEvent.videoProvider} deep link...`)}
+                      onClick={() =>
+                        selectedEvent.videoUrl
+                          ? openLink(selectedEvent.videoUrl)
+                          : showToast(`No ${selectedEvent.videoProvider} link on this event`)
+                      }
                     >
                       📹 Join {selectedEvent.videoProvider}
                     </button>
                   )}
 
                   <div className="section-label" style={{ marginTop: 4 }}>
-                    Local Encrypted Markdown Notes
+                    {appleMode ? 'Notes' : 'Local Encrypted Markdown Notes'}
                   </div>
                   <textarea
                     className="notes-box"
@@ -1335,18 +1784,19 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                         prev.map((ev) => (ev.id === selectedEvent.id ? { ...ev, notes: val } : ev))
                       );
                     }}
-                    placeholder="Private notes stored encrypted on this device..."
+                    readOnly={selectedEventReadOnly}
+                    onBlur={(e) => {
+                      if (appleMode && !selectedEventReadOnly) void saveAppleEdit(selectedEvent, { notes: e.target.value });
+                    }}
+                    placeholder={appleMode ? 'Notes save to this calendar event' : 'Private notes stored encrypted on this device...'}
                   />
                   <button
                     className="btn btn-ghost-danger"
                     style={{ justifyContent: 'center' }}
-                    onClick={() => {
-                      const victim = selectedEvent;
-                      setEvents((prev) => prev.filter((ev) => ev.id !== victim.id));
-                      showToast(`Deleted "${victim.title}"`, victim);
-                    }}
+                    disabled={selectedEventReadOnly}
+                    onClick={() => void deleteSelected(selectedEvent)}
                   >
-                    Delete Event
+                    {selectedEvent.rrule && appleMode ? 'Delete This Occurrence' : 'Delete Event'}
                   </button>
                 </>
               ) : (
@@ -1360,7 +1810,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       </div>
 
       {/* FLOATING JOIN-CALL BANNER */}
-      {joinBannerOpen && (
+      {showJoinBanner && upNext && (
         <div
           className="join-banner"
           style={{ right: rightOpen ? 324 : 20 }}
@@ -1369,28 +1819,27 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--cal-teal-bar)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              📹 Starting in 2 min · Zoom
+              📹 {minsToNext !== null && minsToNext > 0 ? `Starting in ${minsToNext} min` : 'Happening now'} · {upNext.ev.videoProvider}
             </span>
             <button aria-label="Dismiss join alert" onClick={() => setJoinBannerOpen(false)}>
               ✕
             </button>
           </div>
-          <div style={{ fontWeight: 700, fontSize: 14.5 }}>🚀 Product Architecture Review</div>
+          <div style={{ fontWeight: 700, fontSize: 14.5 }}>
+            {upNext.ev.emoji ? `${upNext.ev.emoji} ` : ''}
+            {upNext.ev.title}
+          </div>
           <div className="tabular" style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
-            3:00 – 4:00 PM IST
+            {fmtHour(upNext.ev.startHour)} – {fmtHour(upNext.ev.startHour + upNext.ev.durationHours)} {localZoneLabel}
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
-            <button
-              className="btn btn-primary"
-              style={{ flex: 1, justifyContent: 'center' }}
-              onClick={() => showToast('Launching Zoom deep link...')}
-            >
+            <button className="btn btn-primary" style={{ flex: 1, justifyContent: 'center' }} onClick={joinNext}>
               Join Now ({formatShortcut('Mod+Shift+J')})
             </button>
             <button
               className="btn btn-outline"
               onClick={() => {
-                setSelectedEventId('e2');
+                setSelectedEventId(upNext.ev.id);
                 setRightTab('inspector');
                 setJoinBannerOpen(false);
               }}
@@ -1406,24 +1855,36 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
         <div className="menubar-popover" role="dialog" aria-label="Menu bar agenda popover">
           <div style={{ padding: '14px 16px', background: 'var(--accent-primary-tint)', borderBottom: '1px solid var(--border-hairline)' }}>
             <div style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent-primary)', textTransform: 'uppercase' }}>
-              Up Next · in 2 min
+              {upNext && minsToNext !== null
+                ? minsToNext <= 0
+                  ? 'Happening now'
+                  : `Up next · in ${minsToNext < 60 ? `${minsToNext} min` : `${Math.floor(minsToNext / 60)}h ${minsToNext % 60}m`}`
+                : 'Nothing else today'}
             </div>
-            <div style={{ fontWeight: 700, fontSize: 14.5, margin: '3px 0' }}>
-              🚀 Product Architecture Review
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
-              <span className="tabular" style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
-                3:00 – 4:00 PM IST
-              </span>
-              <button className="btn btn-primary" onClick={() => showToast('Joining Zoom call from Menu Bar...')}>
-                📹 Join
-              </button>
-            </div>
+            {upNext && (
+              <>
+                <div style={{ fontWeight: 700, fontSize: 14.5, margin: '3px 0' }}>
+                  {upNext.ev.emoji ? `${upNext.ev.emoji} ` : ''}
+                  {upNext.ev.title}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+                  <span className="tabular" style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
+                    {fmtHour(upNext.ev.startHour)} – {fmtHour(upNext.ev.startHour + upNext.ev.durationHours)} {localZoneLabel}
+                  </span>
+                  {upNext.ev.videoUrl && (
+                    <button className="btn btn-primary" onClick={joinNext}>
+                      📹 Join
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
           </div>
           <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div className="section-label">Today · Tue Dec 15</div>
+            <div className="section-label">Today · {now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</div>
             {visibleEvents
-              .filter((e) => e.dayOffset === 1)
+              .filter((e) => e.dayOffset === todayOffset && !e.isAllDay)
+              .sort((a, b) => a.startHour - b.startHour)
               .map((e) => (
                 <div key={e.id} style={{ fontSize: 12, display: 'flex', justifyContent: 'space-between' }}>
                   <span>
@@ -1476,11 +1937,11 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                     {ev.emoji ?? '📅'} {ev.title}
                   </span>
                   <span className="tabular" style={{ fontSize: 11 }}>
-                    {DAYS[ev.dayOffset]?.dow} {fmtHour(ev.startHour)}
+                    {fmtDayLabel(ev.dayOffset)} {ev.isAllDay ? 'All day' : fmtHour(ev.startHour)}
                   </span>
                 </button>
               ))}
-              {INITIAL_SETS.map((s) => (
+              {calendarSets.map((s) => (
                 <button
                   key={s.id}
                   className="pal-item"

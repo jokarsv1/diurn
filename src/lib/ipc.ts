@@ -6,7 +6,7 @@
 
 import type { ParsedIntentPreview, TokenSpan } from './types';
 
-function isTauriRuntime(): boolean {
+export function isTauriRuntime(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 }
 
@@ -22,7 +22,12 @@ export async function invokeTauri<T>(cmd: string, args?: Record<string, unknown>
  * Instant (< 2ms) offline NLP parser used in live UI previews when running outside Tauri,
  * mirroring `crates/diurn-core/src/nlp/mod.rs` (when inside Tauri, calls Rust `parse_nlp_preview`).
  */
-export function parseNlpLocal(rawInput: string, dismissedTexts: string[] = []): ParsedIntentPreview {
+export function parseNlpLocal(
+  rawInput: string,
+  dismissedTexts: string[] = [],
+  /** Day index of "today" in the visible week (Mon = 0). */
+  todayOffset = 1
+): ParsedIntentPreview {
   let working = rawInput;
   for (const d of dismissedTexts) {
     // Preserve literal text inside title by masking from parser detection via placeholder
@@ -31,7 +36,7 @@ export function parseNlpLocal(rawInput: string, dismissedTexts: string[] = []): 
 
   const tokens: TokenSpan[] = [];
   let isTask = false;
-  let dayOffset = 1; // Default: Tue (Today in demo week)
+  let dayOffset = todayOffset; // Default: today
   let startHour = 15;
   let durationHours = 1;
   let calendarHint: string | undefined;
@@ -87,11 +92,11 @@ export function parseNlpLocal(rawInput: string, dismissedTexts: string[] = []): 
   });
 
   const dayMap: Record<string, number> = {
-    mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6, today: 1, tomorrow: 2, tmrw: 2,
+    mon: 0, tue: 1, wed: 2, thu: 3, fri: 4, sat: 5, sun: 6, today: todayOffset, tomorrow: todayOffset + 1, tmrw: todayOffset + 1,
   };
   consume(/\b(?:next\s+|this\s+)?(mon(?:day)?|tue(?:sday)?|wed(?:nesday)?|thu(?:rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?|tomorrow|tmrw|today)\b/i, 'date', (m) => {
     const key = (m[1] ?? 'today').toLowerCase();
-    dayOffset = dayMap[key] ?? dayMap[key.slice(0, 3)] ?? 1;
+    dayOffset = dayMap[key] ?? dayMap[key.slice(0, 3)] ?? todayOffset;
   });
 
   consume(/\b(?:from\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*(?:-|to)\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i, 'time', (m) => {

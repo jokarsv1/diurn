@@ -1,5 +1,6 @@
-//! Tauri 2 Desktop Shell (macOS + Windows) wiring `diurn-core` via strongly-typed IPC commands.
+//! Tauri 2 desktop shell for Mac, wiring `diurn-core` and macOS EventKit via typed IPC commands.
 
+mod eventkit;
 mod keychain;
 
 use diurn_core::nlp::{parse_natural_language, ParseOptions, ParsedIntent};
@@ -93,7 +94,10 @@ fn parse_nlp_preview(
 }
 
 #[tauri::command]
-fn create_from_nlp(state: State<'_, AppState>, req: CreateNlpRequest) -> Result<serde_json::Value, String> {
+fn create_from_nlp(
+    state: State<'_, AppState>,
+    req: CreateNlpRequest,
+) -> Result<serde_json::Value, String> {
     let opts = ParseOptions {
         reference_rfc3339: req.reference_rfc3339,
         user_timezone: req.user_timezone,
@@ -114,7 +118,8 @@ fn create_from_nlp(state: State<'_, AppState>, req: CreateNlpRequest) -> Result<
             title: parsed.title,
             notes: None,
             due_ts: Some(parsed.start_ts),
-            estimated_minutes: ((parsed.end_epoch_ms - parsed.start_epoch_ms) / 60_000).clamp(15, 240) as i32,
+            estimated_minutes: ((parsed.end_epoch_ms - parsed.start_epoch_ms) / 60_000)
+                .clamp(15, 240) as i32,
             priority: 1,
             status: "todo".into(),
             scheduled_event_id: None,
@@ -169,7 +174,12 @@ fn create_from_nlp(state: State<'_, AppState>, req: CreateNlpRequest) -> Result<
         attendees: vec![],
         alarms: parsed
             .remind_minutes_before
-            .map(|m| vec![diurn_core::Alarm { trigger_minutes_before: m, action: "notification".into() }])
+            .map(|m| {
+                vec![diurn_core::Alarm {
+                    trigger_minutes_before: m,
+                    action: "notification".into(),
+                }]
+            })
             .unwrap_or_default(),
         raw_provider_json: None,
         local_version: 1,
@@ -184,7 +194,11 @@ fn create_from_nlp(state: State<'_, AppState>, req: CreateNlpRequest) -> Result<
 }
 
 #[tauri::command]
-fn delete_event(state: State<'_, AppState>, event_id: String, account_id: Option<String>) -> Result<(), String> {
+fn delete_event(
+    state: State<'_, AppState>,
+    event_id: String,
+    account_id: Option<String>,
+) -> Result<(), String> {
     let store = state.store.lock().map_err(|e| e.to_string())?;
     store
         .soft_delete_event(&event_id, account_id.as_deref())
@@ -192,7 +206,11 @@ fn delete_event(state: State<'_, AppState>, event_id: String, account_id: Option
 }
 
 #[tauri::command]
-fn search_events(state: State<'_, AppState>, query: String, limit: Option<usize>) -> Result<Vec<SearchHit>, String> {
+fn search_events(
+    state: State<'_, AppState>,
+    query: String,
+    limit: Option<usize>,
+) -> Result<Vec<SearchHit>, String> {
     let store = state.store.lock().map_err(|e| e.to_string())?;
     store
         .search_events(&query, limit.unwrap_or(25))
@@ -206,7 +224,10 @@ fn upsert_event_note(state: State<'_, AppState>, note: EventNote) -> Result<(), 
 }
 
 #[tauri::command]
-fn get_event_note(state: State<'_, AppState>, event_id: String) -> Result<Option<EventNote>, String> {
+fn get_event_note(
+    state: State<'_, AppState>,
+    event_id: String,
+) -> Result<Option<EventNote>, String> {
     let store = state.store.lock().map_err(|e| e.to_string())?;
     store.get_event_note(&event_id).map_err(|e| e.to_string())
 }
@@ -262,7 +283,9 @@ fn update_event(
 ) -> Result<(), String> {
     let store = state.store.lock().map_err(|e| e.to_string())?;
     let enqueue = account_id.as_deref().map(|a| (a, "update"));
-    store.upsert_event(&event, enqueue).map_err(|e| e.to_string())
+    store
+        .upsert_event(&event, enqueue)
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -454,6 +477,49 @@ fn ensure_default_local_workspace(store: &CalendarStore) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Apple Calendar (EventKit) commands. Sync commands run on the main thread,
+// which is where the cached EKEventStore lives.
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+fn apple_calendar_status() -> eventkit::CalendarPermission {
+    eventkit::permission_status()
+}
+
+#[tauri::command]
+async fn apple_request_access() -> Result<eventkit::CalendarPermission, String> {
+    // The permission prompt answers on a background queue; wait off the main thread.
+    tauri::async_runtime::spawn_blocking(eventkit::request_access_blocking)
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn apple_list_calendars() -> Result<Vec<eventkit::AppleCalendar>, String> {
+    eventkit::list_calendars()
+}
+
+#[tauri::command]
+fn apple_events_in_range(start_ms: i64, end_ms: i64) -> Result<Vec<eventkit::AppleEvent>, String> {
+    eventkit::events_in_range(start_ms, end_ms)
+}
+
+#[tauri::command]
+fn apple_create_event(event: eventkit::NewAppleEvent) -> Result<eventkit::AppleEvent, String> {
+    eventkit::create_event(event)
+}
+
+#[tauri::command]
+fn apple_update_event(patch: eventkit::AppleEventPatch) -> Result<eventkit::AppleEvent, String> {
+    eventkit::update_event(patch)
+}
+
+#[tauri::command]
+fn apple_delete_event(target: eventkit::AppleEventRef) -> Result<(), String> {
+    eventkit::delete_event(target)
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -475,7 +541,8 @@ pub fn run() {
 
             // Cross-platform macOS Menu Bar / Windows System Tray quick actions
             let show_i = MenuItem::with_id(app, "show", "Open Diurn", true, None::<&str>)?;
-            let quick_i = MenuItem::with_id(app, "quick_add", "Quick Add Event", true, None::<&str>)?;
+            let quick_i =
+                MenuItem::with_id(app, "quick_add", "Quick Add Event", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Quit Diurn", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_i, &quick_i, &quit_i])?;
             let _tray = TrayIconBuilder::new()
@@ -520,6 +587,13 @@ pub fn run() {
             export_all_events_ics,
             parse_booking_confirmation,
             evaluate_day_guardrails,
+            apple_calendar_status,
+            apple_request_access,
+            apple_list_calendars,
+            apple_events_in_range,
+            apple_create_event,
+            apple_update_event,
+            apple_delete_event,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Diurn Tauri application");

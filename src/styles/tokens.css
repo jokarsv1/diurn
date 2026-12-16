@@ -830,3 +830,18 @@ kbd {
   background: rgba(244, 63, 94, 0.16);
   color: var(--status-danger);
 }
+
+/* M1: real calendars */
+.connect-card {
+  display: flex; flex-direction: column; gap: 8px; padding: 12px;
+  border-radius: 12px; border: 1px solid var(--border-hairline);
+  background: var(--accent-primary-tint);
+}
+.allday-chip {
+  font-size: 11px; font-weight: 600; text-align: left; padding: 2px 6px;
+  border-radius: 5px; border-left: 3px solid transparent;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer;
+}
+.allday-chip.selected { outline: 2px solid var(--accent-primary); outline-offset: 1px; }
+.allday-chip:focus-visible { outline: 2px solid var(--accent-primary); }
+.btn-ghost-danger:disabled { opacity: 0.45; cursor: not-allowed; }

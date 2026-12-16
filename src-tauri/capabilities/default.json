@@ -1,0 +1,20 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions for the main Diurn window.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "notification:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://*" },
+        { "url": "mailto:*" },
+        { "url": "zoommtg:*" },
+        { "url": "msteams:*" },
+        { "url": "x-apple.systempreferences:*" }
+      ]
+    }
+  ]
+}

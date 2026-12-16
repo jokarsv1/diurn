@@ -23,6 +23,7 @@ pub fn get_secret(key: &str) -> Result<Option<SecretString>, String> {
     }
 }
 
+#[allow(dead_code)] // Used by account sign-out (M3).
 pub fn delete_secret(key: &str) -> Result<(), String> {
     let entry = Entry::new(SERVICE_NAME, key).map_err(|e| e.to_string())?;
     match entry.delete_credential() {
@@ -36,7 +37,11 @@ pub fn get_or_create_db_key() -> Result<SecretString, String> {
     if let Some(existing) = get_secret("db_master_key")? {
         return Ok(existing);
     }
-    let generated = SecretString::new(format!("{}{}", Uuid::now_v7().simple(), Uuid::now_v7().simple()));
+    let generated = SecretString::new(format!(
+        "{}{}",
+        Uuid::now_v7().simple(),
+        Uuid::now_v7().simple()
+    ));
     set_secret("db_master_key", &generated)?;
     Ok(generated)
 }

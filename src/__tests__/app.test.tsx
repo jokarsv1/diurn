@@ -19,6 +19,27 @@ describe('Diurn Desktop UI, Onboarding & QA Edge Cases', () => {
     expect(indian.startHour).toBe(16.5);
   });
 
+  it('shows the real current week and moves between weeks with the arrows and Today', () => {
+    render(<App />);
+    const today = new Date();
+    const thisMonth = today.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    expect(screen.getByText('Demo data')).toBeInTheDocument();
+    expect(document.querySelector('.date-num.today')?.textContent).toBe(String(today.getDate()));
+
+    // Four weeks ahead never contains today; Today brings it back.
+    const next = screen.getByLabelText('Next week');
+    for (let i = 0; i < 4; i++) fireEvent.click(next);
+    expect(document.querySelector('.date-num.today')).toBeNull();
+    fireEvent.click(screen.getByTitle('Go to today (T)'));
+    expect(document.querySelector('.date-num.today')?.textContent).toBe(String(today.getDate()));
+    expect(screen.getAllByText(new RegExp(thisMonth.split(' ')[0]!.slice(0, 3))).length).toBeGreaterThan(0);
+
+    // Keyboard: → then T.
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    fireEvent.keyDown(window, { key: 't' });
+    expect(document.querySelector('.date-num.today')?.textContent).toBe(String(today.getDate()));
+  });
+
   it('completes the 3-step onboarding wizard and creates the user’s first offline event', () => {
     render(<App initialOnboardingOpen={true} />);
     expect(screen.getByRole('dialog', { name: 'Welcome to Diurn Onboarding' })).toBeInTheDocument();

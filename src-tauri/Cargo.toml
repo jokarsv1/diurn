@@ -3,7 +3,7 @@ name = "diurn-desktop"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "Diurn — Local-first, open-source calendar desktop shell (macOS & Windows)"
+description = "Diurn — Local-first, open-source calendar app for Mac"
 
 [lib]
 name = "diurn_desktop_lib"
@@ -24,3 +24,10 @@ tauri-plugin-notification = "2"
 tauri-plugin-opener = "2"
 tokio = { version = "1", features = ["sync"] }
 uuid = { version = "1", features = ["v7"] }
+
+# Apple Calendar access through EventKit (macOS only; see src/eventkit.rs).
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSDate", "NSError", "NSPredicate", "NSString", "NSTimeZone", "NSURL"] }
+objc2-event-kit = { version = "0.3.2", default-features = false, features = ["std", "block2", "EKCalendar", "EKCalendarItem", "EKEvent", "EKEventStore", "EKObject", "EKSource", "EKTypes"] }

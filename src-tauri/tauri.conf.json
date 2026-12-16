@@ -36,7 +36,8 @@
     "shortDescription": "A fast, private, local-first calendar for Mac",
     "macOS": {
       "minimumSystemVersion": "13.0",
-      "signingIdentity": "-"
+      "signingIdentity": "-",
+      "entitlements": "./Entitlements.plist"
     },
     "icon": [
       "icons/32x32.png",
