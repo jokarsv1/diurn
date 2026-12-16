@@ -28,7 +28,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added (website)
 - Pricing section with both plans: Yearly ($20/yr, $10/yr for the first 100 with FIRST100) and Lifetime ($49 once). The checkout pop-up lets visitors switch plans; until the Polar links are added in `website/app.js`, its button opens the free trial instead.
-- Escape now closes the trial and licence dialog.
 - Website deploy: Pages actions upgraded to current versions (the old pair could not find each other's upload).
 - The browser preview is labelled "Demo data" and its sample events sit on today instead of a fixed December week.
 
