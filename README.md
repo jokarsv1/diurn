@@ -1,6 +1,6 @@
 # Diurn
 
-**Local-first, open-source, keyboard-first calendar app for macOS and Windows.**
+**Local-first, open-source, keyboard-first calendar app for Mac.** (Windows is planned after v1.)
 
 Diurn is a fast, privacy-first alternative to Fantastical, Notion Calendar, BusyCal, and Morgen — built with a **Rust core** (`diurn-core`), **Tauri 2 desktop shell**, and **React 19 + TypeScript** UI.
 

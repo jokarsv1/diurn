@@ -3,6 +3,20 @@
 All notable changes to **Diurn** will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Changed
+- v1 is now macOS-only (universal: Apple silicon + Intel); Windows builds removed from CI and release workflows (D-017).
+- Fonts are bundled with the app instead of loaded from Google Fonts, so the app makes no network calls on launch.
+- CI runs the 100k-event performance test in release mode (fixes a flaky debug-mode failure) and uses the pnpm version pinned in `package.json`.
+
+### Added
+- Original Diurn app icon (`design/app-icon.svg`) and generated macOS icon set.
+- `@tauri-apps/cli` and a CI job that builds an unsigned test DMG for macOS on every push to `main`.
+
+### Fixed
+- Escape now closes the trial and licence dialog.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

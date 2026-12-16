@@ -1,17 +1,18 @@
-name: Diurn CI (Core, Frontend, macOS & Windows)
+name: Diurn CI (Core, Frontend, macOS app)
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
   rust-core:
-    name: Rust Core (Unit, 520-NLP, DST/RRULE, Sync Harness, 100k Perf)
+    name: Rust core (lint, tests, 100k perf in release)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,49 +24,53 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Clippy lints (-D warnings)
         run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Run all core tests (NLP 520, DST/RRULE props, 2-device sync, 100k perf)
-        run: cargo test --workspace -- --nocapture
+      - name: Core tests (NLP 520, DST/RRULE, sync harness, QA, migration)
+        run: >-
+          cargo test --workspace --lib
+          --test golden_nlp --test recurrence_props --test sync_harness
+          --test qa_edge_cases --test migration_guardrails_travel -- --nocapture
+      - name: 100k-event performance budget (release build)
+        run: cargo test --workspace --release --test perf_100k -- --nocapture
 
   frontend:
-    name: React 19 + TypeScript UI (Typecheck, Vitest, Vite Build)
+    name: React UI (typecheck, tests, build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile || pnpm install
+      - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
 
-  tauri-desktop:
-    name: Tauri 2 Desktop Build (${{ matrix.os }})
+  macos-app:
+    name: macOS app (universal, unsigned test build)
     needs: [rust-core, frontend]
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
-      - run: pnpm install
-      - run: pnpm build
-      - name: Check Tauri 2 Rust desktop shell
-        working-directory: src-tauri
-        run: cargo check --all-targets
+      - run: pnpm install --frozen-lockfile
+      - name: Build Diurn.app and DMG (universal: Apple silicon + Intel)
+        run: pnpm tauri build --target universal-apple-darwin --bundles app,dmg
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Diurn-macOS-universal-dmg
+          path: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 30

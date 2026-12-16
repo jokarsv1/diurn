@@ -26,3 +26,6 @@ dist/
 .rustup/
 .ssh/
 .wget-hsts
+
+# Tauri generated schemas
+src-tauri/gen/

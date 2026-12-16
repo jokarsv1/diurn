@@ -28,17 +28,23 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["dmg", "app", "nsis", "msi"],
+    "targets": [
+      "dmg",
+      "app"
+    ],
     "category": "Productivity",
-    "shortDescription": "Local-first, open-source calendar for macOS and Windows",
+    "shortDescription": "A fast, private, local-first calendar for Mac",
     "macOS": {
       "minimumSystemVersion": "13.0",
-      "entitlements": null
+      "signingIdentity": "-"
     },
-    "windows": {
-      "webviewInstallMode": {
-        "type": "embedBootstrapper"
-      }
-    }
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.png"
+    ],
+    "copyright": "Copyright (c) 2026 Diurn contributors. MIT License."
   }
 }

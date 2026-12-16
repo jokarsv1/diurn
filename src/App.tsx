@@ -501,6 +501,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
         setConflictModalOpen(false);
         setMenuBarOpen(false);
         setProposeMode(false);
+        setTrialModalOpen(false);
         return;
       }
       const tag = (document.activeElement?.tagName ?? '').toUpperCase();

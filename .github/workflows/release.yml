@@ -1,4 +1,4 @@
-name: Release Diurn Desktop (macOS & Windows)
+name: Release Diurn for macOS
 
 on:
   push:
@@ -10,23 +10,11 @@ permissions:
   contents: write
 
 jobs:
-  publish-tauri:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macos-latest
-            args: '--target aarch64-apple-darwin'
-          - platform: macos-latest
-            args: '--target x86_64-apple-darwin'
-          - platform: windows-latest
-            args: ''
-    runs-on: ${{ matrix.platform }}
+  publish-macos:
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -34,14 +22,23 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-apple-darwin,x86_64-apple-darwin
-      - run: pnpm install
+      - run: pnpm install --frozen-lockfile
+      # Signing and notarisation turn on automatically once these repository
+      # secrets exist (Apple Developer Program required). Until then the build
+      # is ad-hoc signed and users must allow it in System Settings.
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           tagName: v__VERSION__
           releaseName: 'Diurn v__VERSION__'
-          releaseBody: 'Local-first, open-source calendar for macOS & Windows. See CHANGELOG.md for details.'
+          releaseBody: 'Diurn for macOS (Apple silicon and Intel). See CHANGELOG.md for details.'
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.args }}
+          args: --target universal-apple-darwin
