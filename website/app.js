@@ -252,7 +252,7 @@
     const email = trialEmailInput?.value.trim();
     if (!email) return;
     if (trialEmailEcho) {
-      trialEmailEcho.textContent = `Linked to ${email} · Full access for 15 days. After that, $5/yr ($2.50/yr with FIRST100).`;
+      trialEmailEcho.textContent = `Linked to ${email} · Full access for 15 days. After that, $20/yr ($10/yr with FIRST100).`;
     }
     if (trialSuccess) trialSuccess.style.display = 'block';
     if (buyEmailInput) buyEmailInput.value = email;

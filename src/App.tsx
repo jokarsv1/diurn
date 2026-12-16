@@ -590,13 +590,13 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
           <button
             className={`btn ${trialState.status === 'licensed' ? 'btn-outline' : 'btn-primary'}`}
             onClick={() => setTrialModalOpen(true)}
-            title="15-day free trial & Polar.sh $5/yr license (50% off for first 100 users)"
+            title="15-day free trial & Polar.sh $20/yr license ($10/yr for first 100 users)"
           >
             {trialState.status === 'licensed'
               ? '✓ Annual Active'
               : trialState.status === 'trial'
-              ? `✨ ${getTrialDaysRemaining(trialState.trialStartedAt)}d trial · $2.50/yr`
-              : '✨ 15-day trial · $2.50/yr'}
+              ? `✨ ${getTrialDaysRemaining(trialState.trialStartedAt)}d trial · $10/yr`
+              : '✨ 15-day trial · $10/yr'}
           </button>
           <button
             className={`btn ${proposeMode ? 'btn-primary' : 'btn-outline'}`}

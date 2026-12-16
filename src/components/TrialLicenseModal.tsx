@@ -82,10 +82,10 @@ export function TrialLicenseModal({
             <span className="brand-mark">D</span>
             <div>
               <strong style={{ fontFamily: 'var(--font-display)', fontSize: 16 }}>
-                {state.status === 'licensed' ? 'Diurn Annual Plan Active' : '15-Day Free Trial · $5/year'}
+                {state.status === 'licensed' ? 'Diurn Annual Plan Active' : '15-Day Free Trial · $20/year'}
               </strong>
               <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
-                First 100 users get 50% off ($2.50/year) via Polar.sh
+                First 100 users get 50% off ($10/year) via Polar.sh
               </div>
             </div>
           </div>
@@ -162,9 +162,9 @@ export function TrialLicenseModal({
                         marginRight: 6,
                       }}
                     >
-                      $5.00/yr
+                      $20.00/yr
                     </span>
-                    <strong style={{ fontSize: 18, color: 'var(--status-success)' }}>$2.50/yr</strong>
+                    <strong style={{ fontSize: 18, color: 'var(--status-success)' }}>$10/yr</strong>
                   </div>
                 </div>
                 <a
@@ -174,7 +174,7 @@ export function TrialLicenseModal({
                   className="btn btn-primary"
                   style={{ justifyContent: 'center', textDecoration: 'none' }}
                 >
-                  Pay Securely with Polar.sh ($2.50/yr) →
+                  Pay Securely with Polar.sh ($10/yr) →
                 </a>
                 <div style={{ fontSize: 11, color: 'var(--ink-muted)', textAlign: 'center' }}>
                   Cards, Apple Pay &amp; receipts handled by Polar.sh · Cancel anytime

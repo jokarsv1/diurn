@@ -36,7 +36,7 @@ const SOURCES: Array<{
   {
     id: 'fantastical',
     name: 'Fantastical',
-    badge: 'Save $52/yr',
+    badge: 'Save $37+/yr',
     mode: 'live_or_ics',
     tip: 'Connect the same Google, Outlook, or iCloud accounts for instant sync — or drop an exported .ics file below.',
     recommendedKeymap: 'fantastical_apple',

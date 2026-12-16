@@ -112,7 +112,7 @@ export function OnboardingWizard({
               </h2>
               <p style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
                 {step === 1 &&
-                  'Includes a 15-day free trial (then $5/yr · 50% off for first 100 users). Pick your favorite look.'}
+                  'Includes a 15-day free trial (then $20/yr · $10/yr for first 100 users). Pick your favorite look.'}
                 {step === 2 &&
                   'Sync Google, Outlook, or Apple iCloud directly. Your passwords stay safely on your computer.'}
                 {step === 3 &&
