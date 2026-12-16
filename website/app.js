@@ -1,4 +1,4 @@
-// Diurn Consumer Website — Scroll Choreography, Live Everyday Quick-Add & Trial/Polar Modals
+// Diurn website — scroll effects, live quick-add demo, free-trial and checkout modals
 
 (() => {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +13,7 @@
     const pct = Math.min(100, (window.scrollY / maxScroll) * 100);
     if (progressBar) progressBar.style.width = `${pct}%`;
 
-    if (heroWindow && !prefersReduced) {
+    if (heroWindow && !prefersReduced && window.innerWidth > 640) {
       const rect = heroWindow.getBoundingClientRect();
       const progress = Math.max(0, Math.min(1, 1 - rect.top / (window.innerHeight * 0.65)));
       const deg = (1 - progress) * 11;
@@ -131,7 +131,9 @@
     const dayM = text.match(/\b(mon|tue|wed|thu|fri|sat|sun|tomorrow|tmrw|today)\b/i);
     if (dayM) {
       const k = dayM[1].toLowerCase();
-      day = k === 'today' ? 'tue' : k === 'tomorrow' || k === 'tmrw' ? 'wed' : k === 'sat' || k === 'sun' ? 'fri' : k.slice(0, 3);
+      const keys = ['mon', 'tue', 'wed', 'thu', 'fri'];
+      const t = Math.min(4, (new Date().getDay() + 6) % 7);
+      day = k === 'today' ? keys[t] : k === 'tomorrow' || k === 'tmrw' ? keys[Math.min(4, t + 1)] : k === 'sat' || k === 'sun' ? 'fri' : k.slice(0, 3);
       pills.push({ label: `🗓️ ${dayM[1]}`, cls: 'amber' });
       text = text.replace(dayM[0], '');
     }
@@ -200,40 +202,122 @@
   // 7. FAQ Accordion
   document.querySelectorAll('.faq-q').forEach((q) => {
     q.addEventListener('click', () => {
-      q.closest('.faq-item')?.classList.toggle('open');
+      const item = q.closest('.faq-item');
+      const open = item?.classList.toggle('open');
+      q.setAttribute('aria-expanded', String(!!open));
     });
   });
 
-  // 8. 15-Day Free Trial Modal & Polar.sh Checkout Modal
-  const trialModal = document.getElementById('trialModal');
-  const buyModal = document.getElementById('buyModal');
-  const trialForm = document.getElementById('trialForm');
-  const trialEmailInput = document.getElementById('trialEmailInput');
-  const trialSuccess = document.getElementById('trialSuccess');
-  const trialEmailEcho = document.getElementById('trialEmailEcho');
-  const buyEmailInput = document.getElementById('buyEmailInput');
-  const polarCheckoutLink = document.getElementById('polarCheckoutLink');
-
-  const closeAllModals = () => {
-    trialModal?.classList.remove('open');
-    buyModal?.classList.remove('open');
+  // 8. Free trial + checkout modals
+  // Paste the two Polar checkout links here once the products exist in Polar.
+  // While a link is empty, the button sends people to the free trial instead.
+  const CHECKOUT_LINKS = {
+    yearly: '',
+    lifetime: '',
+  };
+  const PLANS = {
+    yearly: {
+      lines: [
+        ['Diurn Yearly', '$20.00/yr'],
+        ['Launch discount (FIRST100)', '−$10.00', 'mint'],
+      ],
+      total: ['First year', '$10/year'],
+      cta: 'Continue to checkout · $10/yr →',
+      fine: 'First 100 buyers · then $20/year · cancel anytime',
+      discount: 'FIRST100',
+    },
+    lifetime: {
+      lines: [['Diurn Lifetime', '$49.00']],
+      total: ['Total, paid once', '$49'],
+      cta: 'Continue to checkout · $49 →',
+      fine: 'No renewals · free updates · licence key sent by email',
+      discount: '',
+    },
   };
 
-  document.querySelectorAll('.js-open-trial').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      closeAllModals();
-      trialModal?.classList.add('open');
-      setTimeout(() => trialEmailInput?.focus(), 60);
-    });
-  });
+  const trialModal = document.getElementById('trialModal');
+  const buyModal = document.getElementById('buyModal');
+  const buyEmailInput = document.getElementById('buyEmailInput');
+  const polarCheckoutLink = document.getElementById('polarCheckoutLink');
+  const buyBreakdown = document.getElementById('buyBreakdown');
+  const buyFine = document.getElementById('buyFine');
+  const planOpts = document.querySelectorAll('.plan-opt');
+  let currentPlan = 'yearly';
+  let lastFocus = null;
 
+  const checkoutUrl = () => {
+    const base = CHECKOUT_LINKS[currentPlan];
+    if (!base) return '';
+    const url = new URL(base);
+    const email = buyEmailInput?.value.trim();
+    if (email) url.searchParams.set('customer_email', email);
+    if (PLANS[currentPlan].discount) url.searchParams.set('discount_code', PLANS[currentPlan].discount);
+    return url.toString();
+  };
+
+  const renderPlan = () => {
+    const plan = PLANS[currentPlan];
+    planOpts.forEach((o) => o.setAttribute('aria-checked', String(o.dataset.plan === currentPlan)));
+    if (buyBreakdown) {
+      buyBreakdown.innerHTML =
+        plan.lines
+          .map(([l, v, c]) => `<div class="price-line"${c ? ` style="color:var(--${c});"` : ''}><span>${l}</span><span>${v}</span></div>`)
+          .join('') +
+        `<div class="price-line price-total"><span>${plan.total[0]}</span><span style="color:var(--mint);">${plan.total[1]}</span></div>`;
+    }
+    const url = checkoutUrl();
+    if (polarCheckoutLink) {
+      if (url) {
+        polarCheckoutLink.href = url;
+        polarCheckoutLink.textContent = plan.cta;
+        polarCheckoutLink.removeAttribute('data-pending');
+      } else {
+        polarCheckoutLink.href = '#';
+        polarCheckoutLink.textContent = 'Checkout opens at launch · try it free →';
+        polarCheckoutLink.dataset.pending = 'true';
+      }
+    }
+    if (buyFine) buyFine.textContent = plan.fine;
+  };
+
+  const openModal = (m, focusEl) => {
+    closeAllModals();
+    lastFocus = document.activeElement;
+    m?.classList.add('open');
+    document.body.classList.add('modal-open');
+    setTimeout(() => (focusEl || m?.querySelector('button, a, input'))?.focus(), 60);
+  };
+  function closeAllModals() {
+    const wasOpen = trialModal?.classList.contains('open') || buyModal?.classList.contains('open');
+    trialModal?.classList.remove('open');
+    buyModal?.classList.remove('open');
+    document.body.classList.remove('modal-open');
+    if (wasOpen && lastFocus instanceof HTMLElement) lastFocus.focus();
+  }
+
+  document.querySelectorAll('.js-open-trial').forEach((btn) => {
+    btn.addEventListener('click', () => openModal(trialModal));
+  });
   document.querySelectorAll('.js-open-buy').forEach((btn) => {
     btn.addEventListener('click', () => {
-      closeAllModals();
-      buyModal?.classList.add('open');
-      setTimeout(() => buyEmailInput?.focus(), 60);
+      currentPlan = btn.dataset.plan === 'lifetime' ? 'lifetime' : 'yearly';
+      renderPlan();
+      openModal(buyModal, buyModal?.querySelector(`.plan-opt[data-plan="${currentPlan}"]`));
     });
   });
+  planOpts.forEach((o) => {
+    o.addEventListener('click', () => {
+      currentPlan = o.dataset.plan === 'lifetime' ? 'lifetime' : 'yearly';
+      renderPlan();
+    });
+  });
+  polarCheckoutLink?.addEventListener('click', (e) => {
+    if (polarCheckoutLink.dataset.pending === 'true') {
+      e.preventDefault();
+      openModal(trialModal);
+    }
+  });
+  buyEmailInput?.addEventListener('input', renderPlan);
 
   document.querySelectorAll('.js-close-modal').forEach((btn) => {
     btn.addEventListener('click', closeAllModals);
@@ -246,23 +330,26 @@
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeAllModals();
   });
+  renderPlan();
 
-  trialForm?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const email = trialEmailInput?.value.trim();
-    if (!email) return;
-    if (trialEmailEcho) {
-      trialEmailEcho.textContent = `Linked to ${email} · Full access for 15 days. After that, $20/yr ($10/yr with FIRST100).`;
+  // 9. Show the demo week as this week
+  (() => {
+    const now = new Date();
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+    const todayIdx = (now.getDay() + 6) % 7;
+    for (let i = 0; i < 5; i++) {
+      const head = document.querySelector(`#day-${i} .demo-day-head span:first-child`);
+      if (!head) continue;
+      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      const label = `${d.toLocaleDateString('en-US', { weekday: 'short' })} ${d.getDate()}`;
+      head.textContent = i === todayIdx ? `${label} · TODAY` : label;
+      head.parentElement?.classList.toggle('today', i === todayIdx);
     }
-    if (trialSuccess) trialSuccess.style.display = 'block';
-    if (buyEmailInput) buyEmailInput.value = email;
-  });
-
-  buyEmailInput?.addEventListener('input', () => {
-    const email = buyEmailInput.value.trim();
-    const base = 'https://polar.sh/checkout/?discount_code=FIRST100';
-    if (polarCheckoutLink) {
-      polarCheckoutLink.href = email ? `${base}&customer_email=${encodeURIComponent(email)}` : base;
+    // On phones the week scrolls sideways; start on today.
+    const grid = document.querySelector('.demo-grid');
+    const todayCol = document.getElementById(`day-${Math.min(4, todayIdx)}`);
+    if (grid && todayCol && grid.scrollWidth > grid.clientWidth) {
+      grid.scrollLeft = todayCol.offsetLeft - grid.offsetLeft;
     }
-  });
+  })();
 })();

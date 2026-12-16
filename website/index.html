@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Diurn — One Calm, Fast Calendar for Mac &amp; Windows ($20/yr)</title>
-    <meta name="description" content="One calm, fast, private calendar for Mac & Windows. Start a 15-day free trial with your email, then $20/year — 50% off ($10/yr) for our first 100 users." />
+    <title>Diurn — A calm, fast, private calendar for Mac</title>
+    <meta name="description" content="Diurn is a calm, fast, private calendar for Mac. Type plans in plain English and see your iCloud, Google and Outlook calendars in one place. 15 days free, then $20/year or $49 once." />
+    <meta name="theme-color" content="#06070f" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M20 18h13c9.5 0 15 5.5 15 14s-5.5 14-15 14H20V18zm9 8v12h4c4.2 0 6.5-2.2 6.5-6s-2.3-6-6.5-6h-4z' fill='white'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,13 +32,13 @@
           <a href="#see-it-work">See it work</a>
           <a href="#features">Everything included</a>
           <a href="#compare">Compare</a>
-          <a href="#savings">Pricing</a>
+          <a href="#pricing">Pricing</a>
           <a href="#faq">FAQ</a>
         </div>
         <div class="nav-actions">
-          <button id="themeToggle" class="cta-btn cta-ghost cta-sm" aria-label="Toggle theme">☀️ Light</button>
-          <button class="cta-btn cta-ghost cta-sm js-open-trial">15-day free trial</button>
-          <button class="cta-btn cta-primary cta-sm js-open-buy">Buy now · $10/yr</button>
+          <button id="themeToggle" class="cta-btn cta-ghost cta-sm nav-hide-sm" aria-label="Toggle theme">☀️ Light</button>
+          <button class="cta-btn cta-ghost cta-sm nav-hide-sm js-open-trial">Free trial</button>
+          <a href="#pricing" class="cta-btn cta-primary cta-sm">Get Diurn</a>
         </div>
       </nav>
     </div>
@@ -47,36 +48,35 @@
       <div class="container">
         <div class="launch-pill">
           <span class="live-dot"></span>
-          <span>🎉 First 100 Users Launch Offer · 50% OFF ($10/yr instead of $20/yr)</span>
+          <span>Launch offer · first 100 buyers pay $10/yr</span>
         </div>
 
         <h1>One calm calendar for work &amp; real life.</h1>
 
         <p class="hero-sub">
-          Type plans like you text a friend. Bring Google, Outlook &amp; Apple iCloud together in one fast, private app for Mac &amp; Windows.
+          Type plans like you text a friend. Diurn shows the iCloud, Google and Outlook calendars already on your Mac in one fast, private app.
         </p>
 
         <div class="hero-ctas">
-          <button class="cta-btn cta-primary js-open-buy">
-            <span>Buy now · $10/yr</span>
-            <span class="strike-price">$20/yr</span>
-          </button>
+          <a href="#pricing" class="cta-btn cta-primary">
+            <span>Get Diurn · from $10/yr</span>
+          </a>
           <button class="cta-btn cta-ghost js-open-trial">
-            Start 15-day free trial →
+            Try free for 15 days →
           </button>
         </div>
 
         <div class="offer-strip">
-          <span>✨ 50% off for first 100 users</span>
-          <span>·</span>
-          <span>📧 15-day free trial with your email</span>
-          <span>·</span>
-          <span>💻 Mac &amp; Windows included</span>
-          <span>·</span>
-          <span>Cancel anytime</span>
+          <span>🎁 15 days free, no email or card</span>
+          <span class="sep">·</span>
+          <span>♾️ Or $49 once, yours forever</span>
+          <span class="sep">·</span>
+          <span>🍏 Apple silicon &amp; Intel</span>
+          <span class="sep">·</span>
+          <span>🔓 Open source (MIT)</span>
         </div>
         <div class="hero-platform-note">
-          Works on macOS &amp; Windows 10/11 · Syncs Google, Outlook &amp; iCloud · Works offline on flights
+          For macOS 13 Ventura or later · Works with any calendar in Apple's Calendar app · Works offline
         </div>
 
         <!-- SCROLL-TILTED LIVE INTERACTIVE DESKTOP SHOWCASE -->
@@ -86,12 +86,8 @@
               <div class="traffic-lights">
                 <span class="tl-r"></span><span class="tl-y"></span><span class="tl-g"></span>
               </div>
-              <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);">
-                Diurn for Mac &amp; Windows · Try typing a real plan below ↓
-              </div>
-              <div id="demoLatency" style="font-size:12px;color:var(--mint);font-weight:700;">
-                ⚡ Instant · Works offline
-              </div>
+              <div class="win-title">Diurn · Try typing a plan below ↓</div>
+              <div id="demoLatency" class="win-status">⚡ Instant · Offline</div>
             </div>
 
             <div class="live-demo-bar">
@@ -103,7 +99,7 @@
                   aria-label="Try typing an event in plain English"
                   value="Dinner with Mom Thu 7:30pm at Burma Burma /Personal remind 30m"
                 />
-                <button id="demoAddBtn" class="cta-btn cta-primary cta-sm">Add to Week ↵</button>
+                <button id="demoAddBtn" class="cta-btn cta-primary cta-sm" aria-label="Add to week"><span class="lbl-lg">Add to Week ↵</span><span class="lbl-sm">Add</span></button>
               </div>
               <div id="demoTokens" class="demo-tokens"></div>
               <div class="preset-row">
@@ -114,7 +110,7 @@
               </div>
             </div>
 
-            <div class="demo-grid">
+            <div class="demo-grid" aria-label="Sample week">
               <div id="day-0" class="demo-day">
                 <div class="demo-day-head"><span>Mon 14</span><span>☀️ 27°</span></div>
                 <div class="demo-ev teal"><strong>🧘 Morning Yoga</strong><span>7:30 AM · 45 min</span></div>
@@ -310,19 +306,19 @@
     <section>
       <div class="container">
         <div class="card ecosystem-card reveal">
-          <div class="section-kicker">Plug &amp; play</div>
+          <div class="section-kicker">No new sign-ins</div>
           <h2 class="section-title" style="max-width:680px;margin:0 auto 12px;">Works with the calendars &amp; video apps you already use.</h2>
           <p style="color:var(--ink-2);max-width:580px;margin:0 auto;">
-            Sign in once and everything stays in sync automatically. Your passwords stay safely inside your computer's built-in lockbox.
+            If it shows up in Apple's Calendar app, it shows up in Diurn. Your accounts stay in macOS, so there's nothing new to connect and no password to hand over.
           </p>
           <div class="provider-pills">
+            <span class="prov-pill">🍏 iCloud</span>
             <span class="prov-pill">📅 Google Calendar</span>
-            <span class="prov-pill">📧 Outlook / Microsoft 365</span>
-            <span class="prov-pill">🍏 Apple iCloud</span>
+            <span class="prov-pill">📧 Outlook &amp; Exchange</span>
+            <span class="prov-pill">🗓️ Any CalDAV calendar</span>
             <span class="prov-pill">🎥 Zoom</span>
             <span class="prov-pill">📹 Google Meet</span>
             <span class="prov-pill">💬 Microsoft Teams</span>
-            <span class="prov-pill">✅ Todoist &amp; Tasks</span>
           </div>
           <div style="font-size:13.5px;color:var(--mint);font-weight:600;">
             ✨ Plus: Want AI help? Totally optional (off by default) — everything works 100% without AI.
@@ -338,7 +334,7 @@
           <div class="section-kicker">Full inventory</div>
           <h2 class="section-title">16 thoughtful touches. All included.</h2>
           <p class="section-sub">
-            No confusing tiers, no locked features, no surprise upgrades. Every single feature below is included in your 15-day trial and $20/year plan.
+            No confusing tiers, no locked features. Every feature below is in your free trial and in both plans.
           </p>
         </div>
 
@@ -358,7 +354,7 @@
           <div class="inv-tile reveal"><span class="inv-icon">↩️</span><strong>Instant Undo</strong><span>Deleted something by mistake? Bring it back.</span></div>
           <div class="inv-tile reveal"><span class="inv-icon">🎨</span><strong>4 Color Moods</strong><span>Dark or bright light mode, plus custom accents.</span></div>
           <div class="inv-tile reveal"><span class="inv-icon">🛫</span><strong>100% Offline Ready</strong><span>Full calendar works smoothly on airplanes.</span></div>
-          <div class="inv-tile reveal"><span class="inv-icon">💻</span><strong>Mac &amp; Windows</strong><span>Use one plan on both your Mac and PC.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">🔓</span><strong>Open Source</strong><span>Every line of code is public on GitHub.</span></div>
         </div>
       </div>
     </section>
@@ -387,15 +383,15 @@
             <tbody>
               <tr>
                 <td>Annual Price</td>
-                <td class="hi">$20/yr ($10 launch)</td>
+                <td class="hi">$20/yr or $49 once</td>
                 <td>~$57/yr</td>
                 <td>Free (cloud only)</td>
                 <td>$180/yr</td>
                 <td>$50 + renewals</td>
               </tr>
               <tr>
-                <td>15-Day Free Trial</td>
-                <td class="hi">✓ Just your email</td>
+                <td>Free Trial</td>
+                <td class="hi">✓ 15 days, no email</td>
                 <td>14 days</td>
                 <td>—</td>
                 <td>14 days</td>
@@ -434,12 +430,12 @@
                 <td>✕</td>
               </tr>
               <tr>
-                <td>Mac &amp; Windows Apps</td>
-                <td class="hi">✓ Both included</td>
-                <td>Windows lags</td>
-                <td>Heavy web app</td>
-                <td>Heavy web app</td>
-                <td>✕ Mac only</td>
+                <td>Open Source</td>
+                <td class="hi">✓ MIT licence</td>
+                <td>✕</td>
+                <td>✕</td>
+                <td>✕</td>
+                <td>✕</td>
               </tr>
             </tbody>
           </table>
@@ -451,15 +447,15 @@
     <section id="savings">
       <div class="container">
         <div class="reveal">
-          <div class="section-kicker">Simple pricing</div>
-          <h2 class="section-title">Four pricey apps. One $20/year calendar.</h2>
+          <div class="section-kicker">The maths</div>
+          <h2 class="section-title">Four pricey apps. One calm calendar.</h2>
           <p class="section-sub">
-            Start with a 15-day free trial using your email. Love it? Lock in <strong>$10/year</strong> (50% off) while our first 100 launch spots last.
+            What you'd pay each year for the separate tools, next to what Diurn costs.
           </p>
         </div>
 
         <div class="table-wrap reveal">
-          <table>
+          <table class="fit">
             <thead>
               <tr>
                 <th>What you normally pay for</th>
@@ -492,14 +488,67 @@
                 <td>Total every year</td>
                 <td><span style="text-decoration:line-through;opacity:0.75;">$382/year</span></td>
                 <td class="hi">
-                  <span style="text-decoration:line-through;opacity:0.65;margin-right:6px;">$20/yr</span>
-                  <span style="color:var(--mint);">$10/yr</span>
-                  <span style="font-size:12px;font-weight:600;display:block;color:var(--ink-2);">First 100 users (50% off) · 15-day free trial</span>
+                  <span style="color:var(--mint);">$20/yr</span> or <span style="color:var(--mint);">$49 once</span>
+                  <span style="font-size:12px;font-weight:600;display:block;color:var(--ink-2);">First 100 buyers: $10/yr</span>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+      </div>
+    </section>
+
+    <!-- 8b. PRICING — TWO PLANS -->
+    <section id="pricing">
+      <div class="container">
+        <div class="reveal" style="text-align:center;">
+          <div class="section-kicker">Simple pricing</div>
+          <h2 class="section-title">Pick a plan. Both include everything.</h2>
+          <p class="section-sub" style="margin-left:auto;margin-right:auto;">
+            Try every feature free for 15 days first. No email, no card. Then pay yearly, or once and keep it.
+          </p>
+        </div>
+
+        <div class="plans-grid">
+          <article class="card plan-card reveal" aria-labelledby="plan-yearly-name">
+            <div class="plan-top">
+              <h3 id="plan-yearly-name">Yearly</h3>
+              <span class="plan-badge">Launch offer</span>
+            </div>
+            <div class="plan-price">
+              <span class="plan-amount">$10</span><span class="plan-per">/year</span>
+              <span class="plan-was">$20</span>
+            </div>
+            <p class="plan-note">For the first 100 buyers with code <strong>FIRST100</strong>. Then $20/year.</p>
+            <ul class="plan-list">
+              <li>Every feature, nothing locked</li>
+              <li>All updates while you're subscribed</li>
+              <li>Cancel anytime</li>
+            </ul>
+            <button class="cta-btn cta-ghost plan-btn js-open-buy" data-plan="yearly">Choose Yearly</button>
+          </article>
+
+          <article class="card plan-card plan-featured reveal reveal-delay-1" aria-labelledby="plan-lifetime-name">
+            <div class="plan-top">
+              <h3 id="plan-lifetime-name">Lifetime</h3>
+              <span class="plan-badge hot">Pay once</span>
+            </div>
+            <div class="plan-price">
+              <span class="plan-amount">$49</span><span class="plan-per">one time</span>
+            </div>
+            <p class="plan-note">No subscription. Buy it once and it's yours.</p>
+            <ul class="plan-list">
+              <li>Every feature, nothing locked</li>
+              <li>Free updates, forever</li>
+              <li>Pays for itself in under 3 years</li>
+            </ul>
+            <button class="cta-btn cta-primary plan-btn js-open-buy" data-plan="lifetime">Get Lifetime · $49</button>
+          </article>
+        </div>
+
+        <p class="plans-foot reveal">
+          🔒 Secure checkout, receipts and taxes handled by Polar · Your licence key arrives by email
+        </p>
       </div>
     </section>
 
@@ -515,17 +564,17 @@
           <div class="card pillar-card reveal">
             <span class="pillar-num">01</span>
             <h3>Private by heart</h3>
-            <p>Your schedule lives safely on your own computer. We never read your meetings, sell your data, or ask for access to your personal email inbox.</p>
+            <p>Your schedule stays on your Mac. Diurn has no server, so we never see your meetings, never sell data and never ask for your email inbox.</p>
           </div>
           <div class="card pillar-card reveal reveal-delay-1">
             <span class="pillar-num">02</span>
-            <h3>Switch in 60 seconds</h3>
-            <p>Connect Google, Outlook, or iCloud — or drop a file from Fantastical or Apple Calendar. Duplicates are skipped automatically and you can keep your old shortcuts.</p>
+            <h3>Nothing to move</h3>
+            <p>Diurn uses the calendars already on your Mac, so every event is there the moment you open it. Coming from Fantastical? Keep your old keyboard shortcuts.</p>
           </div>
           <div class="card pillar-card reveal reveal-delay-2">
             <span class="pillar-num">03</span>
             <h3>Fair price, forever simple</h3>
-            <p>Try everything free for 15 days with just your email. Keep it for $20/year — or grab 50% off ($10/year) as one of our first 100 users via Polar checkout.</p>
+            <p>Try everything free for 15 days. Then $20/year, or $49 once and it's yours. The first 100 buyers pay $10/year.</p>
           </div>
         </div>
       </div>
@@ -541,39 +590,45 @@
 
         <div class="faq-list reveal">
           <div class="faq-item open">
-            <button class="faq-q"><span><span class="faq-num">01</span>How does the 15-day free trial work?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q" aria-expanded="true"><span><span class="faq-num">01</span>How does the 15-day free trial work?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              Download Diurn for Mac or Windows and enter your email ID to unlock all features free for 15 full days. After 15 days, simply upgrade for $20/year (or $10/year with the first-100 launch discount) to keep going seamlessly.
+              Download Diurn and open it. You get every feature for 15 days, with no email and no card. When the trial ends, pick the yearly plan or the $49 lifetime licence to keep going.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span><span class="faq-num">02</span>How do I claim the 50% off launch offer for the first 100 users?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q" aria-expanded="false"><span><span class="faq-num">02</span>What's the difference between Yearly and Lifetime?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              Click <strong>Buy now</strong> on this page or inside the app and code <strong>FIRST100</strong> is applied automatically at checkout — bringing your annual plan down from $20/year to just $10/year for the first 100 people who sign up.
+              Both unlock exactly the same app. Yearly is $20 a year ($10 for the first 100 buyers) and you can cancel anytime. Lifetime is a single $49 payment with no renewals.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span><span class="faq-num">03</span>How do payments work? Is checkout safe?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q" aria-expanded="false"><span><span class="faq-num">03</span>How do I get the $10/year launch price?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              All payments, cards, Apple Pay, receipts, and global taxes are handled securely by <strong>Polar.sh</strong>. Right after checkout, you receive a personal license key by email — paste it into Diurn and you are unlocked on both Mac and Windows.
+              Choose Yearly on this page. Code <strong>FIRST100</strong> is applied for you at checkout while the first 100 spots last.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span><span class="faq-num">04</span>Does Diurn work on both Mac and Windows?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q" aria-expanded="false"><span><span class="faq-num">04</span>Which calendars work with Diurn?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              Yes! One single $20/year plan (or $10/year launch offer) covers both your Mac (Apple Silicon &amp; Intel) and Windows 10/11 PC.
+              Any calendar you've added to your Mac in System Settings → Internet Accounts: iCloud, Google, Outlook and Exchange, Yahoo and other CalDAV calendars. Diurn reads them through macOS, so you don't sign in again.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span><span class="faq-num">05</span>Will I lose any events when switching from Google, Apple, or Fantastical?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q" aria-expanded="false"><span><span class="faq-num">05</span>Is there a Windows or iPhone version?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              Never. Diurn connects directly to your existing Google, Outlook, and iCloud calendars, so every past and future event appears immediately. You can also export a full backup file anytime with one click.
+              Not yet. Diurn is a Mac app for now (Apple silicon and Intel, macOS 13 or later). Changes you make sync to your phone through your normal calendar account.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span><span class="faq-num">06</span>Can you see my calendar events or emails?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q" aria-expanded="false"><span><span class="faq-num">06</span>Can you see my events?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              No. Diurn talks straight from your Mac or Windows computer to your calendar provider. There is no middleman server storing your meetings, and travel card creation works purely from text you choose to paste.
+              No. Diurn has no server. Your events go between your Mac and your calendar account, and trip cards are made only from text you choose to paste.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" aria-expanded="false"><span><span class="faq-num">07</span>It's open source, so why pay?</span><span class="faq-plus">+</span></button>
+            <div class="faq-a">
+              The code is public under the MIT licence, so anyone can read it and build it themselves. Paying gets you the signed, ready-to-run app with updates and support, and keeps Diurn going.
             </div>
           </div>
         </div>
@@ -586,118 +641,85 @@
         <div class="card final-cta reveal">
           <div class="launch-pill" style="margin-bottom:18px;">
             <span class="live-dot"></span>
-            <span>First 100 users get 50% off · Code FIRST100</span>
+            <span>First 100 buyers pay $10/yr · Code FIRST100</span>
           </div>
           <h2>Ready for a calmer week?</h2>
           <p style="color:var(--ink-2);max-width:560px;margin:0 auto 26px;font-size:17px;">
-            Start your 15-day free trial with your email, or lock in 50% off right now — $10/year for Mac &amp; Windows.
+            Try Diurn free for 15 days. Keep it for $20/year, or $49 once.
           </p>
           <div class="hero-ctas" style="margin-bottom:14px;">
-            <button class="cta-btn cta-primary js-open-buy">
-              <span>Buy now · $10/yr</span>
-              <span class="strike-price">$20/yr</span>
-            </button>
+            <a href="#pricing" class="cta-btn cta-primary">See plans</a>
             <button class="cta-btn cta-ghost js-open-trial">
-              Start 15-day free trial →
+              Try free for 15 days →
             </button>
           </div>
           <div style="font-size:13px;color:var(--ink-2);">
-            15-day free trial · Secure checkout by Polar.sh · Cancel anytime
+            No email or card for the trial · Secure checkout by Polar
           </div>
         </div>
       </div>
     </section>
 
     <footer>
-      <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;">
-        <div style="display:flex;align-items:center;gap:10px;">
+      <div class="container footer-inner">
+        <div class="footer-brand">
           <span class="logo-mark" style="width:26px;height:26px;font-size:13px;">D</span>
-          <strong>Diurn</strong> · Built for calmer weeks on Mac &amp; Windows
+          <span><strong>Diurn</strong> · A calmer calendar for Mac</span>
         </div>
-        <div style="display:flex;gap:20px;flex-wrap:wrap;">
+        <div class="footer-links">
           <a href="#see-it-work">See it work</a>
           <a href="#features">Features</a>
-          <a href="#compare">Compare</a>
-          <a href="#savings">Pricing</a>
+          <a href="#pricing">Pricing</a>
           <a href="#faq">FAQ</a>
+          <a href="https://github.com/jokarsv1/diurn" target="_blank" rel="noopener">GitHub</a>
         </div>
       </div>
     </footer>
 
-    <!-- INTERACTIVE 15-DAY EMAIL TRIAL MODAL -->
-    <div id="trialModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Start your 15-day free trial">
+    <!-- FREE TRIAL MODAL -->
+    <div id="trialModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trialTitle">
       <div class="modal-box">
         <div class="modal-head">
-          <strong style="font-family:var(--font-display);font-size:20px;">✨ Start your 15-day free trial</strong>
+          <strong id="trialTitle" class="modal-title">✨ Try Diurn free for 15 days</strong>
           <button class="cta-btn cta-ghost cta-sm js-close-modal" aria-label="Close">✕</button>
         </div>
-        <p style="font-size:14px;color:var(--ink-2);">
-          Enter your email ID to link your 15-day free trial. No credit card needed today — just download and enjoy every feature.
+        <p class="modal-copy">
+          Download Diurn, open it, and every feature is yours for 15 days. No email, no card.
         </p>
-        <form id="trialForm">
-          <input
-            id="trialEmailInput"
-            class="modal-input"
-            type="email"
-            required
-            placeholder="you@example.com"
-            aria-label="Your email address"
-          />
-          <button type="submit" class="cta-btn cta-primary" style="width:100%;">
-            Unlock 15-Day Free Trial →
-          </button>
-        </form>
-        <div id="trialSuccess" style="display:none;margin-top:14px;">
-          <div class="price-breakdown" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.4);">
-            <strong style="color:var(--mint);">🎉 15-day trial activated!</strong>
-            <span id="trialEmailEcho" style="font-size:13px;color:var(--ink-2);"></span>
-          </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
-            <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener" class="cta-btn cta-primary cta-sm">🍏 Download for Mac</a>
-            <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener" class="cta-btn cta-ghost cta-sm">🪟 Download for Windows</a>
-          </div>
-        </div>
+        <a href="https://github.com/jokarsv1/diurn/releases/latest" target="_blank" rel="noopener" class="cta-btn cta-primary" style="width:100%;">
+          🍏 Download for Mac
+        </a>
+        <div class="modal-fine">One download for Apple silicon and Intel · macOS 13 Ventura or later</div>
       </div>
     </div>
 
-    <!-- INTERACTIVE POLAR.SH CHECKOUT MODAL -->
-    <div id="buyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Buy Diurn with 50% off launch offer">
+    <!-- CHECKOUT MODAL (POLAR) -->
+    <div id="buyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="buyTitle">
       <div class="modal-box">
         <div class="modal-head">
-          <strong style="font-family:var(--font-display);font-size:20px;">🎉 Lock in 50% Off Launch Price</strong>
+          <strong id="buyTitle" class="modal-title">Get Diurn</strong>
           <button class="cta-btn cta-ghost cta-sm js-close-modal" aria-label="Close">✕</button>
         </div>
-        <p style="font-size:14px;color:var(--ink-2);">
-          You're one of our first 100 users! Checkout is powered securely by <strong>Polar.sh</strong> and includes a <strong>15-day free trial</strong> before your first charge.
-        </p>
-        <div class="price-breakdown">
-          <div class="price-line"><span>Diurn Annual (Mac + Windows)</span><span>$20.00/yr</span></div>
-          <div class="price-line" style="color:var(--mint);"><span>First 100 Users Discount (<code>FIRST100</code>)</span><span>-50% (-$10.00)</span></div>
-          <div class="price-line" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;font-weight:800;font-size:16px;">
-            <span>Total after 15-day free trial</span>
-            <span style="color:var(--mint);">$10/year</span>
-          </div>
+        <div class="plan-switch" role="radiogroup" aria-label="Choose a plan">
+          <button role="radio" aria-checked="true" data-plan="yearly" class="plan-opt">
+            <strong>Yearly</strong><span>$10/yr launch</span>
+          </button>
+          <button role="radio" aria-checked="false" data-plan="lifetime" class="plan-opt">
+            <strong>Lifetime</strong><span>$49 once</span>
+          </button>
         </div>
+        <div id="buyBreakdown" class="price-breakdown"></div>
         <input
           id="buyEmailInput"
           class="modal-input"
           type="email"
-          placeholder="Your email (prefills Polar checkout)"
+          placeholder="Your email (fills in checkout)"
           aria-label="Email for checkout"
         />
-        <a
-          id="polarCheckoutLink"
-          href="https://polar.sh/checkout/?discount_code=FIRST100"
-          target="_blank"
-          rel="noopener"
-          class="cta-btn cta-primary"
-          style="width:100%;"
-        >
-          Continue to Polar.sh Checkout ($10/yr) →
+        <a id="polarCheckoutLink" href="#" target="_blank" rel="noopener" class="cta-btn cta-primary" style="width:100%;">
+          Continue to checkout →
         </a>
-        <div style="font-size:12px;color:var(--ink-3);text-align:center;margin-top:10px;">
-          Instant license key sent to your email · Works on Mac &amp; Windows · Cancel anytime
-        </div>
+        <div id="buyFine" class="modal-fine">Licence key sent to your email right after checkout</div>
       </div>
     </div>
 

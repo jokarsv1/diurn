@@ -23,6 +23,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `@tauri-apps/cli` and a CI job that builds an unsigned test DMG for macOS on every push to `main`.
 
 ### Fixed
+- Website on phones: the page no longer scrolls sideways (the top bar was wider than the screen). Phone layout reworked: one button in the top bar, full-width buttons, a two-column offer grid, a sideways-scrolling demo week, two-per-row feature tiles, a pinned first column in comparison tables, and a bottom-sheet checkout.
+- Website copy now matches the Mac-only app: no Windows or email-trial claims, calendars come from macOS, and it says the app is open source.
+
+### Added (website)
+- Pricing section with both plans: Yearly ($20/yr, $10/yr for the first 100 with FIRST100) and Lifetime ($49 once). The checkout pop-up lets visitors switch plans; until the Polar links are added in `website/app.js`, its button opens the free trial instead.
 - Escape now closes the trial and licence dialog.
 - Website deploy: Pages actions upgraded to current versions (the old pair could not find each other's upload).
 - The browser preview is labelled "Demo data" and its sample events sit on today instead of a fixed December week.
