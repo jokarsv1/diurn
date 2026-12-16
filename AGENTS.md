@@ -54,14 +54,15 @@ Ask the founder before irreversible or costly decisions:
 ├── Cargo.toml                  # Rust workspace (`crates/diurn-core`; `src-tauri` built on desktop hosts/CI)
 ├── package.json                # React 19 + TypeScript + Vite + Vitest frontend
 ├── pnpm-workspace.yaml         # pnpm v12 build script policy
-├── .github/workflows/ci.yml    # Linux core/frontend CI + macOS & Windows Tauri 2 checks
+├── .github/workflows/          # ci.yml (core/UI/Tauri), pages.yml (website), release.yml (macOS/Win)
 ├── prompts/
 │   └── nl_fallback_v1.toml     # Versioned optional BYO-AI prompt (v1.0.0)
-├── crates/diurn-core/          # Pure Rust core (SQLite/FTS5/SQLCipher, jiff/rrule, NLP, Sync, BYO-AI, Tasks, Weather)
-│   ├── src/                    # db, time, nlp, sync, ai, tasks, video, weather, models
-│   └── tests/                  # golden_nlp (520), recurrence_props, sync_harness, perf_100k
+├── crates/diurn-core/          # Pure Rust core (SQLite/FTS5/SQLCipher, jiff/rrule, NLP, Sync, Migration, Guardrails, Travel, BYO-AI, Tasks, Weather)
+│   ├── src/                    # db, time, nlp, sync, migration, guardrails, travel, ai, tasks, video, weather, models
+│   └── tests/                  # golden_nlp (520), recurrence_props, sync_harness, perf_100k, qa_edge_cases, migration_guardrails_travel
 ├── src-tauri/                  # Tauri 2 desktop shell (macOS DMG/App, Windows NSIS/MSI, Keychain, Menu Bar/Tray)
-├── src/                        # React 19 + TypeScript UI (Day/Week/Month/Agenda, Cmd/Ctrl+K, NLP bar, Settings)
+├── src/                        # React 19 + TypeScript UI (Gen-Z design system, Onboarding, Import/Switch, Guardrails, Travel Parser)
+├── website/                    # Scroll-animated GitHub Pages product & download website
 ├── prototype/                  # Phase 3: Static clickable HTML/CSS/JS prototype
 └── docs/
     ├── DECISIONS.md            # Running decision log across phases
