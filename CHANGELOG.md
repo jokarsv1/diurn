@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `@tauri-apps/cli` and a CI job that builds an unsigned test DMG for macOS on every push to `main`.
 
 ### Fixed
+- Escape now closes the trial and licence dialog.
 - Website on phones: the page no longer scrolls sideways (the top bar was wider than the screen). Phone layout reworked: one button in the top bar, full-width buttons, a two-column offer grid, a sideways-scrolling demo week, two-per-row feature tiles, a pinned first column in comparison tables, and a bottom-sheet checkout.
 - Website copy now matches the Mac-only app: no Windows or email-trial claims, calendars come from macOS, and it says the app is open source.
 
