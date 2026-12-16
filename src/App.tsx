@@ -58,26 +58,26 @@ const INITIAL_SETS: CalendarSetInfo[] = [
 ];
 
 const INITIAL_EVENTS: CalendarEvent[] = [
-  { id: 'e1', calendarId: 'work', emoji: '⚡', title: 'Engineering Standup', dayOffset: 1, startHour: 9.5, durationHours: 0.5, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Google Meet', videoUrl: 'https://meet.google.com/abc-defg-hij', notes: '- Sync engine outbox review\n- Windows tray polish' },
-  { id: 'e2', calendarId: 'work', emoji: '🚀', title: 'Product Architecture Review', dayOffset: 1, startHour: 15, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Zoom', videoUrl: 'https://us06web.zoom.us/j/89123456789', notes: '## Agenda\n- Confirm SQLCipher key storage\n- Check Google May 2026 quota guardrails' },
-  { id: 'e3', calendarId: 'focus', emoji: '🧠', title: 'Deep Work: RRULE DST Tests', dayOffset: 1, startHour: 10.5, durationHours: 2, timezone: 'Asia/Kolkata', isAllDay: false, notes: 'Verify America/New_York spring forward gap' },
+  { id: 'e1', calendarId: 'work', emoji: '⚡', title: 'Engineering Standup', dayOffset: 1, startHour: 9.5, durationHours: 0.5, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Google Meet', videoUrl: 'https://meet.google.com/abc-defg-hij', notes: '- Sprint priorities\n- Launch checklist review' },
+  { id: 'e2', calendarId: 'work', emoji: '🚀', title: 'Product Roadmap Review', dayOffset: 1, startHour: 15, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Zoom', videoUrl: 'https://us06web.zoom.us/j/89123456789', notes: '## Agenda\n- Finalize launch date\n- Review onboarding feedback' },
+  { id: 'e3', calendarId: 'focus', emoji: '🧠', title: 'Deep Work: Launch Strategy', dayOffset: 1, startHour: 10.5, durationHours: 2, timezone: 'Asia/Kolkata', isAllDay: false, notes: 'Protected focus block — notifications muted' },
   { id: 'e4', calendarId: 'personal', emoji: '🦷', title: 'Dentist Appointment', dayOffset: 1, startHour: 18.5, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, location: 'Koramangala Clinic', notes: '' },
-  { id: 'e5', calendarId: 'mirror', title: 'Personal — Busy', dayOffset: 1, startHour: 18.5, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, isMirroredShadow: true, notes: 'Private shadow block mirrored from Personal (iCloud)' },
-  { id: 'e6', calendarId: 'm365', emoji: '🎯', title: 'Enterprise Discovery w/ Elena', dayOffset: 2, startHour: 11, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Microsoft Teams', videoUrl: 'https://teams.microsoft.com/l/meetup-join/demo', notes: 'Graph delta pagination test' },
+  { id: 'e5', calendarId: 'mirror', title: 'Personal — Busy', dayOffset: 1, startHour: 18.5, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, isMirroredShadow: true, notes: 'Auto-blocked from your Personal calendar (title kept private)' },
+  { id: 'e6', calendarId: 'm365', emoji: '🎯', title: 'Client Catch-up w/ Elena', dayOffset: 2, startHour: 11, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Microsoft Teams', videoUrl: 'https://teams.microsoft.com/l/meetup-join/demo', notes: 'Walk through Q1 milestones' },
   { id: 'e7', calendarId: 'work', emoji: '☕', title: 'Sync with Priya', dayOffset: 3, startHour: 15, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Zoom', notes: '' },
 ];
 
 const INITIAL_TASKS: TaskRecord[] = [
-  { id: 't1', source: 'Todoist', title: 'Review 520-phrase NLP golden dataset', estimatedHours: 1.5, done: false },
-  { id: 't2', source: 'Local', title: 'Test iCloud CalDAV RFC 6578 sync-token', estimatedHours: 1, done: false },
-  { id: 't3', source: 'Apple Reminders', title: 'Verify macOS EventKit entitlements', estimatedHours: 0.5, done: false },
+  { id: 't1', source: 'Todoist', title: 'Finalize launch deck slides', estimatedHours: 1.5, done: false },
+  { id: 't2', source: 'Local', title: 'Book flights for Mumbai offsite', estimatedHours: 1, done: false },
+  { id: 't3', source: 'Apple Reminders', title: 'Pick up running shoes', estimatedHours: 0.5, done: false },
   { id: 't4', source: 'Google Tasks', title: 'Send investor update draft', estimatedHours: 1, done: false },
 ];
 
 const INITIAL_PROVIDERS: ProviderConnection[] = [
-  { id: 'google', name: '1. Google Calendar', subtitle: 'REST v3 syncToken · OAuth PKCE or BYO Client ID', connected: true, accountEmail: 'founder@diurn.app' },
-  { id: 'microsoft', name: '2. Microsoft 365 / Outlook', subtitle: 'Microsoft Graph delta + loop guard (zero EWS)', connected: true, accountEmail: 'founder@company.com' },
-  { id: 'icloud', name: '3. Apple iCloud & CalDAV', subtitle: 'EventKit (macOS) · App-Specific Password CalDAV (Windows)', connected: true, accountEmail: 'founder@icloud.com' },
+  { id: 'google', name: '1. Google Calendar', subtitle: 'Instant two-way sync directly with your Google account', connected: true, accountEmail: 'founder@diurn.app' },
+  { id: 'microsoft', name: '2. Outlook / Microsoft 365', subtitle: 'Two-way sync for work & personal Outlook calendars', connected: true, accountEmail: 'founder@company.com' },
+  { id: 'icloud', name: '3. Apple iCloud Calendar', subtitle: 'Syncs seamlessly across Mac, iPhone, and Windows', connected: true, accountEmail: 'founder@icloud.com' },
 ];
 
 function fmtHour(h: number): string {
@@ -331,7 +331,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
         },
       }).catch(() => {});
       showToast(
-        `Created "${newEv.title}" (${syncStatus.offline ? 'queued in local outbox' : 'saved & synced'})`
+        `Created "${newEv.title}" (${syncStatus.offline ? 'saved offline — will sync automatically' : 'saved & synced'})`
       );
     }
   };
@@ -601,8 +601,8 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                 const nextOffline = !s.offline;
                 showToast(
                   nextOffline
-                    ? 'Offline Mode — all edits queue safely in local SQLite outbox'
-                    : `Back online — flushed ${s.queuedCount} queued change(s)`
+                    ? 'Offline Mode — edits are saved on your device and sync when back online'
+                    : `Back online — synced ${s.queuedCount} pending change(s)`
                 );
                 return {
                   ...s,
@@ -1417,7 +1417,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
               aria-label="Command palette search"
               value={paletteQuery}
               onChange={(e) => setPaletteQuery(e.target.value)}
-              placeholder='Search events (FTS5), switch calendar sets, or convert "3pm PST to IST"...'
+              placeholder='Search events, switch calendar sets, or convert "3pm PST to IST"...'
             />
             <div className="palette-list">
               {paletteMatches.tzResult && (
@@ -1471,7 +1471,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                   setPaletteOpen(false);
                 }}
               >
-                <span>Propose Available Times (Zero-Server Snippet)</span>
+                <span>Propose Available Times (Copy Clean Text)</span>
                 <kbd>P</kbd>
               </button>
               <button
@@ -1482,7 +1482,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                 }}
               >
                 <span>📥 Switch &amp; Import (Fantastical / Google / Apple / Todoist)</span>
-                <kbd>ICS</kbd>
+                <kbd>Import</kbd>
               </button>
               <button
                 className="pal-item"
@@ -1502,7 +1502,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                   setPaletteOpen(false);
                 }}
               >
-                <span>Open Settings (Providers, Mirroring, Guardrails, BYO-AI)</span>
+                <span>Open Settings (Accounts, Mirroring, Guardrails, AI)</span>
                 <kbd>{formatShortcut('Mod+,')}</kbd>
               </button>
             </div>
@@ -1534,7 +1534,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             setProviders((prev) =>
               prev.map((p) => (p.id === id ? { ...p, byoClientId: clientId, connected: true } : p))
             );
-            showToast('Saved BYO Google OAuth Client ID to OS Keychain');
+            showToast('Saved custom Google key securely');
           }}
           onToggleMirroring={(enabled) => {
             setMirroringEnabled(enabled);
@@ -1557,10 +1557,10 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             setShortcutPreset(p);
             showToast(
               p === 'google_notion'
-                ? 'Keymap: Google / Notion (C to create, 1-4 views)'
+                ? 'Shortcuts: Google / Notion (C to create, 1-4 views)'
                 : p === 'fantastical_apple'
-                ? 'Keymap: Fantastical / Apple'
-                : 'Keymap: Diurn Native'
+                ? 'Shortcuts: Fantastical / Apple'
+                : 'Shortcuts: Diurn Native'
             );
           }}
           onOpenImportSwitch={() => {
@@ -1571,8 +1571,8 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             setAiConfig(next);
             showToast(
               next.provider === 'disabled'
-                ? 'BYO-AI disabled — 100% deterministic local mode'
-                : `BYO-AI configured: ${next.provider} (${next.model})`
+                ? 'Optional AI turned off — 100% offline mode'
+                : `Optional AI connected: ${next.provider} (${next.model})`
             );
           }}
           onChangeTheme={setTheme}
@@ -1627,7 +1627,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             } catch {
               navigator.clipboard?.writeText(icsContent).catch(() => {});
             }
-            showToast('Exported portable RFC 5545 diurn-backup.ics (zero lock-in)');
+            showToast('Exported diurn-backup.ics — works in any calendar app');
           }}
           onClose={() => setImportOpen(false)}
         />
@@ -1657,7 +1657,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
           onChangeVibe={setVibe}
           onSelectShortcutPreset={(p) => {
             setShortcutPreset(p);
-            showToast(`Keymap set to ${p === 'google_notion' ? 'Google/Notion' : p === 'fantastical_apple' ? 'Fantastical/Apple' : 'Diurn'}`);
+            showToast(`Shortcuts set to ${p === 'google_notion' ? 'Google/Notion' : p === 'fantastical_apple' ? 'Fantastical/Apple' : 'Diurn'}`);
           }}
           onToggleProvider={(id) =>
             setProviders((prev) =>
@@ -1668,7 +1668,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             setProviders((prev) =>
               prev.map((p) => (p.id === id ? { ...p, byoClientId: clientId, connected: true } : p))
             );
-            showToast('Saved BYO Google OAuth Client ID');
+            showToast('Saved custom Google key');
           }}
           onToggleMirroring={setMirroringEnabled}
           onOpenImportSwitch={() => {

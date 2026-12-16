@@ -112,11 +112,11 @@ export function OnboardingWizard({
               </h2>
               <p style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
                 {step === 1 &&
-                  'Encrypted on your device. Zero Diurn servers. Zero subscriptions. Pick your vibe.'}
+                  'Fast, private, and works offline. No account needed. Pick the look you love.'}
                 {step === 2 &&
-                  'Direct sync with Google, Outlook M365, and iCloud. Credentials never leave your OS Keychain.'}
+                  'Connect Google, Outlook, or Apple iCloud directly. Your passwords stay safely on your computer.'}
                 {step === 3 &&
-                  'Type like you text. Works on a flight with zero AI required.'}
+                  'Type naturally like you text. Works instantly — even on a flight without Wi-Fi.'}
               </p>
             </div>
           </div>
@@ -126,7 +126,7 @@ export function OnboardingWizard({
           {step === 1 && (
             <>
               <div>
-                <div className="section-label">1. Surface Mode</div>
+                <div className="section-label">1. Theme</div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                   <button
                     className={`vibe-tile ${theme === 'dark' ? 'active' : ''}`}
@@ -146,7 +146,7 @@ export function OnboardingWizard({
               </div>
 
               <div>
-                <div className="section-label">2. Accent Energy (Okabe-Ito event contrast preserved)</div>
+                <div className="section-label">2. Accent Vibe</div>
                 <div className="vibe-grid">
                   {VIBES.map((v) => (
                     <button
@@ -196,13 +196,13 @@ export function OnboardingWizard({
                         <button
                           style={{
                             fontSize: 11,
-                            color: 'var(--accent-primary)',
+                            color: 'var(--ink-muted)',
                             fontWeight: 600,
                             marginTop: 4,
                           }}
                           onClick={() => setShowByoGoogle((v) => !v)}
                         >
-                          {showByoGoogle ? 'Hide BYO OAuth Client ID' : 'Use BYO Google Cloud OAuth Client ID ▾'}
+                          {showByoGoogle ? 'Hide advanced setup' : 'Advanced: use custom Google app key ▾'}
                         </button>
                       )}
                       {p.id === 'google' && showByoGoogle && (
@@ -212,7 +212,7 @@ export function OnboardingWizard({
                             style={{ fontSize: 11.5, padding: '5px 8px' }}
                             value={byoInput}
                             onChange={(e) => setByoInput(e.target.value)}
-                            placeholder="123456-abc.apps.googleusercontent.com"
+                            placeholder="Optional custom Google Client ID"
                             aria-label="BYO Google OAuth Client ID"
                           />
                           <button

@@ -41,13 +41,13 @@ interface SettingsModalProps {
 }
 
 const AI_OPTIONS: Array<{ id: AiProviderChoice; label: string; endpoint: string; model: string }> = [
-  { id: 'disabled', label: 'Off — 100% Deterministic Local (Default)', endpoint: '', model: '' },
-  { id: 'ollama', label: 'Ollama (Local GPU/CPU)', endpoint: 'http://127.0.0.1:11434/v1', model: 'llama3.2' },
-  { id: 'lm_studio', label: 'LM Studio (Local)', endpoint: 'http://127.0.0.1:1234/v1', model: 'local-model' },
-  { id: 'openai', label: 'OpenAI (BYO Key)', endpoint: 'https://api.openai.com/v1', model: 'gpt-4.1-mini' },
-  { id: 'anthropic', label: 'Anthropic Claude (BYO Key)', endpoint: 'https://api.anthropic.com/v1', model: 'claude-3-7-sonnet-latest' },
-  { id: 'gemini', label: 'Google Gemini (BYO Key)', endpoint: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.5-flash' },
-  { id: 'openrouter', label: 'OpenRouter (BYO Key)', endpoint: 'https://openrouter.ai/api/v1', model: 'anthropic/claude-3.7-sonnet' },
+  { id: 'disabled', label: 'Off — 100% Offline Built-In Engine (Default)', endpoint: '', model: '' },
+  { id: 'ollama', label: 'Ollama (Runs on your computer)', endpoint: 'http://127.0.0.1:11434/v1', model: 'llama3.2' },
+  { id: 'lm_studio', label: 'LM Studio (Runs on your computer)', endpoint: 'http://127.0.0.1:1234/v1', model: 'local-model' },
+  { id: 'openai', label: 'OpenAI (Your API key)', endpoint: 'https://api.openai.com/v1', model: 'gpt-4.1-mini' },
+  { id: 'anthropic', label: 'Anthropic Claude (Your API key)', endpoint: 'https://api.anthropic.com/v1', model: 'claude-3-7-sonnet-latest' },
+  { id: 'gemini', label: 'Google Gemini (Your API key)', endpoint: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.5-flash' },
+  { id: 'openrouter', label: 'OpenRouter (Your API key)', endpoint: 'https://openrouter.ai/api/v1', model: 'anthropic/claude-3.7-sonnet' },
 ];
 
 export function SettingsModal({
@@ -116,7 +116,7 @@ export function SettingsModal({
         <div style={{ padding: '10px 20px', borderBottom: '1px solid var(--border-hairline)' }}>
           <div className="seg" role="tablist" aria-label="Settings Sections">
             <button role="tab" aria-selected={tab === 'accounts'} className={tab === 'accounts' ? 'active' : ''} onClick={() => setTab('accounts')}>
-              Top 3 Accounts
+              Accounts
             </button>
             <button role="tab" aria-selected={tab === 'mirroring'} className={tab === 'mirroring' ? 'active' : ''} onClick={() => setTab('mirroring')}>
               Busy Mirroring
@@ -125,7 +125,7 @@ export function SettingsModal({
               Guardrails
             </button>
             <button role="tab" aria-selected={tab === 'ai'} className={tab === 'ai' ? 'active' : ''} onClick={() => setTab('ai')}>
-              BYO-AI
+              Optional AI
             </button>
             <button role="tab" aria-selected={tab === 'vibe'} className={tab === 'vibe' ? 'active' : ''} onClick={() => setTab('vibe')}>
               Vibe &amp; Layout
@@ -136,7 +136,7 @@ export function SettingsModal({
         <div style={{ padding: '18px 20px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 13 }}>
           {tab === 'accounts' && (
             <>
-              <div className="section-label">Direct Local-First Sync · OS Keychain Only</div>
+              <div className="section-label">Connected Calendars · Private &amp; Stored On Your Device</div>
               {providers.map((p) => (
                 <div key={p.id} className={`provider-card ${p.connected ? 'connected' : ''}`}>
                   <div style={{ flex: 1 }}>
@@ -144,7 +144,7 @@ export function SettingsModal({
                     <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>{p.subtitle}</div>
                     {p.byoClientId && (
                       <div style={{ fontSize: 11, color: 'var(--status-success)', marginTop: 3 }}>
-                        ✓ BYO Client ID active ({p.byoClientId.slice(0, 18)}…)
+                        ✓ Custom Google key active
                       </div>
                     )}
                   </div>
@@ -157,31 +157,31 @@ export function SettingsModal({
                 </div>
               ))}
 
-              <div className="provider-card" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-                <div style={{ fontWeight: 700, fontSize: 12.5 }}>
-                  Google Cloud BYO OAuth Client ID (Bypass Shared Quota Caps)
-                </div>
-                <div style={{ display: 'flex', gap: 8 }}>
+              <details className="provider-card" style={{ display: 'block' }}>
+                <summary style={{ fontWeight: 700, fontSize: 12, cursor: 'pointer', color: 'var(--ink-secondary)' }}>
+                  Advanced (Developers): Use your own Google app key
+                </summary>
+                <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                   <input
                     className="field-input"
                     value={byoClientDraft}
                     onChange={(e) => setByoClientDraft(e.target.value)}
-                    placeholder="your-client-id.apps.googleusercontent.com"
+                    placeholder="Optional custom Google Client ID"
                   />
                   <button
                     className="btn btn-primary"
                     onClick={() => onSaveByoClientId('google', byoClientDraft.trim())}
                   >
-                    Save to Keychain
+                    Save
                   </button>
                 </div>
-              </div>
+              </details>
 
               <div className="provider-card">
                 <div>
                   <div style={{ fontWeight: 700, fontSize: 12.5 }}>📥 Switch from Fantastical / Google / Apple / Todoist</div>
                   <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
-                    Dry-run .ics / .csv importer with automatic deduplication, keymap matcher &amp; portable .ics export
+                    Import calendar files safely with duplicate protection, matching shortcuts &amp; 1-click export
                   </div>
                 </div>
                 <button className="btn btn-primary" onClick={onOpenImportSwitch}>
@@ -191,9 +191,9 @@ export function SettingsModal({
 
               <div className="provider-card">
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: 12.5 }}>Sync Conflict QA Drill</div>
+                  <div style={{ fontWeight: 700, fontSize: 12.5 }}>Test Offline Conflict Resolver</div>
                   <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
-                    Test 2-device concurrent offline conflict resolution UI
+                    Preview how Diurn safely handles simultaneous edits across two devices
                   </div>
                 </div>
                 <button className="btn btn-outline" onClick={onSimulateConflict}>
@@ -317,7 +317,7 @@ export function SettingsModal({
 
           {tab === 'ai' && (
             <>
-              <div className="section-label">Optional BYO-AI Fallback · Prompt v1.0.0</div>
+              <div className="section-label">Optional AI Assistant (Off by default — core app works 100% offline)</div>
               <div className="provider-card" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
                 <label style={{ fontSize: 12, fontWeight: 700 }}>
                   Provider
@@ -372,7 +372,7 @@ export function SettingsModal({
                           className="field-input"
                           value={apiKeyDraft}
                           onChange={(e) => setApiKeyDraft(e.target.value)}
-                          placeholder="Paste API key (stored exclusively in OS Keychain)"
+                          placeholder="Paste your API key (saved securely on your device)"
                         />
                         <button
                           className="btn btn-primary"

@@ -32,7 +32,7 @@ describe('Diurn Desktop UI, Onboarding & QA Edge Cases', () => {
 
     // Step 2: verify Top 3 providers & Busy Mirroring toggle, continue to Step 3
     expect(screen.getByText(/1\. Google Calendar/i)).toBeInTheDocument();
-    expect(screen.getByText(/2\. Microsoft 365/i)).toBeInTheDocument();
+    expect(screen.getByText(/2\. Outlook \/ Microsoft 365/i)).toBeInTheDocument();
     expect(screen.getByText(/3\. Apple iCloud/i)).toBeInTheDocument();
     fireEvent.click(screen.getByText(/Next: Try Magic Bar/i));
 
@@ -86,7 +86,7 @@ describe('Diurn Desktop UI, Onboarding & QA Edge Cases', () => {
     expect(screen.getByText(/4:30 AM IST/i)).toBeInTheDocument();
   });
 
-  it('opens Settings, runs Busy Mirroring, configures BYO-AI, and resolves a simulated 2-device sync conflict', () => {
+  it('opens Settings, runs Busy Mirroring, configures Optional AI, and resolves a simulated 2-device sync conflict', () => {
     render(<App />);
     fireEvent.click(screen.getByLabelText('Settings'));
     expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument();
@@ -96,12 +96,12 @@ describe('Diurn Desktop UI, Onboarding & QA Edge Cases', () => {
     fireEvent.click(screen.getByText('Mirror Now'));
     expect(screen.getAllByText(/Mirrored just now/i).length).toBeGreaterThanOrEqual(2);
 
-    // Switch to BYO-AI tab
-    fireEvent.click(screen.getByRole('tab', { name: 'BYO-AI' }));
-    expect(screen.getByText(/Optional BYO-AI Fallback/i)).toBeInTheDocument();
+    // Switch to Optional AI tab
+    fireEvent.click(screen.getByRole('tab', { name: 'Optional AI' }));
+    expect(screen.getByText(/Optional AI Assistant/i)).toBeInTheDocument();
 
     // Back to Accounts tab -> Simulate Conflict -> Resolve by keeping local version
-    fireEvent.click(screen.getByRole('tab', { name: 'Top 3 Accounts' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Accounts' }));
     fireEvent.click(screen.getByText('Simulate Conflict'));
     expect(screen.getByRole('dialog', { name: 'Resolve Sync Conflict' })).toBeInTheDocument();
     fireEvent.click(screen.getByText('Keep Local Version'));

@@ -36,49 +36,49 @@ const SOURCES: Array<{
   {
     id: 'fantastical',
     name: 'Fantastical',
-    badge: 'Zero $57/yr fee',
+    badge: 'Save $52/yr',
     mode: 'live_or_ics',
-    tip: 'Connect the same Google/iCloud/M365 accounts for live sync, or File → Export (.ics) for local calendars.',
+    tip: 'Connect the same Google, Outlook, or iCloud accounts for instant sync — or drop an exported .ics file below.',
     recommendedKeymap: 'fantastical_apple',
   },
   {
     id: 'google',
     name: 'Google Calendar',
-    badge: 'Live Sync + ICS',
+    badge: 'Instant Sync',
     mode: 'live_or_ics',
-    tip: 'Connect directly via OAuth/BYO Client ID, or drop your Google Takeout .ics archive below.',
+    tip: 'Sign in with Google for automatic two-way sync, or drop a downloaded Google Calendar .ics file below.',
     recommendedKeymap: 'google_notion',
   },
   {
     id: 'apple',
     name: 'Apple Calendar',
-    badge: 'iCloud / EventKit',
+    badge: 'Mac & Windows',
     mode: 'live_or_ics',
-    tip: 'Native EventKit on macOS & CalDAV on Windows — or drop any exported .ics file.',
+    tip: 'Syncs directly with Apple iCloud — or drop any exported .ics file from Apple Calendar.',
     recommendedKeymap: 'fantastical_apple',
   },
   {
     id: 'outlook',
     name: 'Outlook / M365',
-    badge: 'Microsoft Graph',
+    badge: 'Work & Personal',
     mode: 'live_or_ics',
-    tip: 'Direct Microsoft Graph delta sync (zero legacy EWS), or drop an Outlook .ics export.',
+    tip: 'Connect your Microsoft 365 or Outlook account directly, or drop an exported .ics file below.',
     recommendedKeymap: 'diurn',
   },
   {
     id: 'notion',
     name: 'Notion Calendar',
-    badge: 'True Offline',
+    badge: 'Works Offline',
     mode: 'live_or_ics',
-    tip: 'Uses your existing Google/iCloud accounts natively — plus keep Notion C / 1-4 shortcuts!',
+    tip: 'Connect your same Google or iCloud calendars — and keep your Notion keyboard shortcuts (C, 1–4)!',
     recommendedKeymap: 'google_notion',
   },
   {
     id: 'todoist',
     name: 'Todoist / CSV Tasks',
-    badge: 'Tasks + Due Dates',
+    badge: 'Tasks & Due Dates',
     mode: 'csv',
-    tip: 'Drop any Todoist or Notion CSV task export to import tasks ready for drag-and-drop time-blocking.',
+    tip: 'Drop any Todoist or Notion task CSV export to pull in your to-dos for drag-and-drop time-blocking.',
     recommendedKeymap: 'diurn',
   },
 ];
@@ -139,7 +139,7 @@ export function ImportSwitchModal({
               🚀 Switch to Diurn in 60 Seconds
             </strong>
             <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
-              Zero duplicate events · Keep your keyboard muscle memory · One-click Undo · Portable ICS export
+              No duplicate events · Keep your keyboard shortcuts · One-click Undo · Export anytime
             </div>
           </div>
           <button className="btn" aria-label="Close Import Modal" onClick={onClose}>
@@ -195,7 +195,7 @@ export function ImportSwitchModal({
           {/* 3. DRAG & DROP / DRY-RUN PREVIEW */}
           <div>
             <div className="section-label">
-              <span>2. Drop your {activeSource.mode === 'csv' ? '.csv' : '.ics'} export (Dry-run dedupe preview first)</span>
+              <span>2. Drop your {activeSource.mode === 'csv' ? '.csv' : '.ics'} export (Preview first — duplicates skipped automatically)</span>
               <button
                 style={{ color: 'var(--accent-primary)', fontWeight: 700, fontSize: 11 }}
                 onClick={() =>
@@ -235,7 +235,7 @@ export function ImportSwitchModal({
                 📥 Drop <code>.ics</code> or <code>.csv</code> file here, or click to browse
               </div>
               <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
-                Parsed 100% locally on your device · Zero files ever uploaded to any server
+                Processed 100% locally on your device · Nothing is ever uploaded
               </div>
             </div>
           </div>
@@ -243,7 +243,7 @@ export function ImportSwitchModal({
           {preview && (
             <div className="provider-card connected" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <strong style={{ fontSize: 13 }}>Dry-Run Safety Preview ({preview.sourceLabel})</strong>
+                <strong style={{ fontSize: 13 }}>Import Preview ({preview.sourceLabel})</strong>
                 <span className="chip teal">0% risk · Reversible</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
@@ -281,9 +281,9 @@ export function ImportSwitchModal({
           {/* 4. ZERO LOCK-IN PORTABLE EXPORT */}
           <div className="provider-card" style={{ borderStyle: 'dashed' }}>
             <div>
-              <div style={{ fontWeight: 700, fontSize: 12.5 }}>📦 Zero Vendor Lock-In</div>
+              <div style={{ fontWeight: 700, fontSize: 12.5 }}>📦 Zero Lock-In — Leave Anytime</div>
               <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
-                Export your entire local Diurn calendar to a standard RFC 5545 <code>.ics</code> file anytime.
+                Export your entire Diurn calendar as a standard <code>.ics</code> file anytime.
               </div>
             </div>
             <button

@@ -160,7 +160,7 @@
     el.innerHTML = `<strong>${p.isTask ? '☑ ' : '✨ '}${p.title}</strong><span>${p.time}${p.video ? ' · ' + p.video : ''}</span>`;
     col.appendChild(el);
     demoInput.value = '';
-    demoTokens.innerHTML = '<span class="tok-pill mint">✓ Added to local encrypted SQLite in < 1ms! Try another phrase ↑</span>';
+    demoTokens.innerHTML = '<span class="tok-pill mint">✓ Saved privately on your device in < 1ms! Try another phrase ↑</span>';
   };
 
   demoInput?.addEventListener('input', renderPreview);
@@ -193,7 +193,7 @@
     }
   });
 
-  // 7. Interactive BYO-AI Switch in Bento Card
+  // 7. Interactive Optional AI Switch in Bento Card
   const aiStatus = document.getElementById('aiPrivacyStatus');
   document.querySelectorAll('[data-ai-choice]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -203,10 +203,10 @@
       if (aiStatus) {
         aiStatus.textContent =
           choice === 'Off'
-            ? '🔒 0 bytes leave your device. Full calendar & 520-phrase NLP work 100% offline.'
+            ? '🔒 Nothing leaves your device. Quick-add, search, and travel parsing all work 100% offline.'
             : choice === 'Ollama'
-            ? '🦙 Runs locally on your GPU via http://127.0.0.1:11434 — still 0 cloud bytes.'
-            : `🔑 Direct from your device to ${choice} using your own OS Keychain API key. Zero Diurn proxy.`;
+            ? '🦙 Runs 100% privately on your own computer via Ollama — nothing sent to the cloud.'
+            : `🔑 Connects directly from your computer to ${choice} with your own key — no Diurn middleman.`;
       }
     });
   });
