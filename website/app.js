@@ -1,9 +1,9 @@
-// Diurn Marketing & Download Website — Scroll Choreography + Live Offline NLP Simulator
+// Diurn Consumer Website — Scroll Choreography, Live Everyday Quick-Add & Trial/Polar Modals
 
 (() => {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Scroll Progress Bar + Scroll-Linked 3D Hero Window Tilt
+  // 1. Scroll Progress Ribbon + 3D Hero Window Flatten + Subtle Image Parallax
   const progressBar = document.getElementById('scrollProgress');
   const heroWindow = document.getElementById('heroWindow');
 
@@ -15,9 +15,9 @@
 
     if (heroWindow && !prefersReduced) {
       const rect = heroWindow.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, 1 - rect.top / (window.innerHeight * 0.62)));
-      const deg = (1 - progress) * 12;
-      const scale = 0.955 + progress * 0.045;
+      const progress = Math.max(0, Math.min(1, 1 - rect.top / (window.innerHeight * 0.65)));
+      const deg = (1 - progress) * 11;
+      const scale = 0.96 + progress * 0.04;
       heroWindow.style.setProperty('--tilt-deg', `${deg.toFixed(2)}deg`);
       heroWindow.style.setProperty('--tilt-scale', `${scale.toFixed(3)}`);
     }
@@ -25,7 +25,7 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  // 2. IntersectionObserver Staggered Scroll Reveals & Animated Counters
+  // 2. Scroll Reveals + Animated Stat Counters + Animated Comparison Bars
   const animateCounter = (el) => {
     if (el.dataset.counted === 'true') return;
     el.dataset.counted = 'true';
@@ -51,6 +51,9 @@
         if (entry.isIntersecting) {
           entry.target.classList.add('in-view');
           entry.target.querySelectorAll('[data-target]').forEach(animateCounter);
+          entry.target.querySelectorAll('[data-bar-width]').forEach((bar) => {
+            bar.style.width = bar.dataset.barWidth || '50%';
+          });
         }
       }
     },
@@ -58,8 +61,8 @@
   );
   document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
 
-  // 3. Mouse-Tracking Radial Spotlight on Bento Cards
-  document.querySelectorAll('.bento-card').forEach((card) => {
+  // 3. Mouse-Tracking Radial Spotlight Glow on Cards
+  document.querySelectorAll('.card').forEach((card) => {
     card.addEventListener('pointermove', (e) => {
       const r = card.getBoundingClientRect();
       card.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -76,10 +79,9 @@
     themeToggle.textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
   });
 
-  // 5. LIVE Interactive Offline NLP Simulator inside Hero Window
+  // 5. Live Plain-English Quick-Add Simulator (Everyday Non-Tech Plans)
   const demoInput = document.getElementById('demoNlpInput');
   const demoTokens = document.getElementById('demoTokens');
-  const demoLatency = document.getElementById('demoLatency');
   const demoAddBtn = document.getElementById('demoAddBtn');
 
   const dayColumns = {
@@ -91,62 +93,64 @@
   };
 
   const parseQuick = (raw) => {
-    const t0 = performance.now();
     let text = raw;
     const pills = [];
     let day = 'thu';
-    let time = '3:00 PM';
-    let cal = 'Work';
-    let video = '';
+    let time = '7:30 PM';
+    let cal = 'Personal';
+    let place = '';
     let isTask = false;
+    let isTrip = false;
 
     if (/^\s*todo:/i.test(text)) {
       isTask = true;
-      pills.push({ label: 'task: todo', cls: 'pink' });
+      pills.push({ label: '✅ Reminder', cls: 'pink' });
       text = text.replace(/^\s*todo:\s*/i, '');
+    }
+    if (/\b(flight|pnr|hotel)\b/i.test(text)) {
+      isTrip = true;
+      pills.push({ label: '✈️ Trip Card', cls: 'pink' });
     }
     const calM = text.match(/\s\/([A-Za-z]+)/);
     if (calM) {
       cal = calM[1];
-      pills.push({ label: `cal: /${cal}`, cls: '' });
+      pills.push({ label: `📅 ${cal}`, cls: '' });
       text = text.replace(calM[0], '');
-    }
-    const vidM = text.match(/\b(?:on\s+)?(zoom|google\s+meet|teams)\b/i);
-    if (vidM) {
-      video = vidM[1];
-      pills.push({ label: `video: ${video}`, cls: 'mint' });
-      text = text.replace(vidM[0], '');
     }
     const remM = text.match(/\bremind(?:\s+me)?\s+(\d+[mh])\b/i);
     if (remM) {
-      pills.push({ label: `alert: ${remM[1]}`, cls: 'pink' });
+      pills.push({ label: `🔔 ${remM[1]} before`, cls: 'mint' });
       text = text.replace(remM[0], '');
     }
-    const dayM = text.match(/\b(mon|tue|wed|thu|fri|tomorrow|tmrw|today)\b/i);
+    const placeM = text.match(/\bat\s+([A-Za-z0-9\s']+?)(?=\s+(?:mon|tue|wed|thu|fri|sat|sun|tomorrow|tmrw|today|\d)|$)/i);
+    if (placeM) {
+      place = placeM[1].trim();
+      pills.push({ label: `📍 ${place}`, cls: 'mint' });
+      text = text.replace(placeM[0], '');
+    }
+    const dayM = text.match(/\b(mon|tue|wed|thu|fri|sat|sun|tomorrow|tmrw|today)\b/i);
     if (dayM) {
       const k = dayM[1].toLowerCase();
-      day = k === 'today' ? 'tue' : k === 'tomorrow' || k === 'tmrw' ? 'wed' : k.slice(0, 3);
-      pills.push({ label: `date: ${dayM[1]}`, cls: 'amber' });
+      day = k === 'today' ? 'tue' : k === 'tomorrow' || k === 'tmrw' ? 'wed' : k === 'sat' || k === 'sun' ? 'fri' : k.slice(0, 3);
+      pills.push({ label: `🗓️ ${dayM[1]}`, cls: 'amber' });
       text = text.replace(dayM[0], '');
     }
     const timeM = text.match(/\b(\d{1,2}(?::\d{2})?\s*(?:am|pm)(?:\s*-\s*\d{1,2}(?::\d{2})?\s*(?:am|pm))?|half\s+past\s+\d{1,2})\b/i);
     if (timeM) {
       time = timeM[1];
-      pills.push({ label: `time: ${time}`, cls: 'amber' });
+      pills.push({ label: `⏰ ${time}`, cls: 'amber' });
       text = text.replace(timeM[0], '');
     }
-    const title = text.replace(/\b(?:at|on|by)\s*$/i, '').replace(/\s+/g, ' ').trim() || 'Untitled Event';
-    const ms = Math.max(0.18, performance.now() - t0).toFixed(2);
-    return { title, day, time, cal, video, isTask, pills, ms };
+    const title = text.replace(/\b(?:at|on|by)\s*$/i, '').replace(/\s+/g, ' ').trim() || 'New Plan';
+    return { title, day, time, cal, place, isTask, isTrip, pills };
   };
 
   const renderPreview = () => {
     if (!demoInput || !demoTokens) return;
     const p = parseQuick(demoInput.value);
     demoTokens.innerHTML =
-      `<span class="tok-pill">${p.isTask ? '☑' : '📅'} ${p.title}</span>` +
+      `<span class="tok-pill">${p.isTask ? '✅' : p.isTrip ? '✈️' : '✨'} ${p.title}</span>` +
       p.pills.map((x) => `<span class="tok-pill ${x.cls}">${x.label}</span>`).join('');
-    if (demoLatency) demoLatency.textContent = `${p.ms}ms · offline`;
     return p;
   };
 
@@ -156,11 +160,11 @@
     const col = dayColumns[p.day] || dayColumns.thu;
     if (!col) return;
     const el = document.createElement('div');
-    el.className = `demo-ev ${p.cal.toLowerCase().includes('pers') ? 'teal' : p.isTask ? 'pink' : 'amber'}`;
-    el.innerHTML = `<strong>${p.isTask ? '☑ ' : '✨ '}${p.title}</strong><span>${p.time}${p.video ? ' · ' + p.video : ''}</span>`;
+    el.className = `demo-ev ${p.isTrip || p.isTask ? 'pink' : p.cal.toLowerCase().includes('pers') || p.cal.toLowerCase().includes('fam') ? 'teal' : 'amber'}`;
+    el.innerHTML = `<strong>${p.isTask ? '✅ ' : p.isTrip ? '✈️ ' : '✨ '}${p.title}</strong><span>${p.time}${p.place ? ' · ' + p.place : ''}</span>`;
     col.appendChild(el);
     demoInput.value = '';
-    demoTokens.innerHTML = '<span class="tok-pill mint">✓ Saved privately on your device in < 1ms! Try another phrase ↑</span>';
+    demoTokens.innerHTML = '<span class="tok-pill mint">✓ Added to your week in a blink! Try another plan ↑</span>';
   };
 
   demoInput?.addEventListener('input', renderPreview);
@@ -179,7 +183,7 @@
   });
   renderPreview();
 
-  // 6. Interactive Busy Mirroring Privacy Toggle in Bento Card
+  // 6. Interactive Private Busy Mirroring Toggle
   const mirrorBtn = document.getElementById('mirrorToggleBtn');
   const mirrorTarget = document.getElementById('mirrorTargetCard');
   let mirrorOn = true;
@@ -188,72 +192,77 @@
     mirrorBtn.textContent = mirrorOn ? '🛡️ Mirroring ON' : '⚠️ Mirroring OFF';
     if (mirrorTarget) {
       mirrorTarget.innerHTML = mirrorOn
-        ? `<div class="demo-ev mirror"><strong>🔒 Personal — Busy</strong><span>6:30 – 7:30 PM · Work (Google)</span></div>`
-        : `<div style="font-size:12.5px;color:#f87171;padding:10px;">⚠️ Work calendar looks open — coworkers can double-book your dentist slot!</div>`;
+        ? `<div class="demo-ev mirror"><strong>🔒 Busy</strong><span>Work · Details Hidden</span></div>`
+        : `<div style="font-size:12px;color:#fb7185;padding:8px;">⚠️ Work looks open — coworkers might book over your dentist!</div>`;
     }
   });
 
-  // 7. Interactive Optional AI Switch in Bento Card
-  const aiStatus = document.getElementById('aiPrivacyStatus');
-  document.querySelectorAll('[data-ai-choice]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-ai-choice]').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      const choice = btn.dataset.aiChoice;
-      if (aiStatus) {
-        aiStatus.textContent =
-          choice === 'Off'
-            ? '🔒 Nothing leaves your device. Quick-add, search, and travel parsing all work 100% offline.'
-            : choice === 'Ollama'
-            ? '🦙 Runs 100% privately on your own computer via Ollama — nothing sent to the cloud.'
-            : `🔑 Connects directly from your computer to ${choice} with your own key — no Diurn middleman.`;
-      }
-    });
-  });
-
-  // 8. Smart OS Detection for Download Hub & CLI Copy Bar
-  const ua = navigator.userAgent.toLowerCase();
-  const isWin = ua.includes('win');
-  const isMac = ua.includes('mac');
-  const heroDl = document.getElementById('heroDownloadBtn');
-  if (heroDl) {
-    heroDl.textContent = isWin
-      ? 'Download Free for Windows →'
-      : isMac
-      ? 'Download Free for macOS →'
-      : 'Download Free (macOS & Windows) →';
-  }
-  const recCard = document.getElementById(isWin ? 'dl-win' : 'dl-mac-arm');
-  recCard?.classList.add('recommended');
-
-  const cliCmds = {
-    brew: 'brew install --cask diurn',
-    winget: 'winget install Diurn.Diurn',
-    source: 'git clone https://github.com/jokarsv1/diurn && cd diurn && pnpm install && pnpm tauri:build',
-  };
-  const cliOutput = document.getElementById('cliCmdText');
-  const cliCopy = document.getElementById('cliCopyBtn');
-  document.querySelectorAll('.cli-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.cli-tab').forEach((t) => t.classList.remove('active'));
-      tab.classList.add('active');
-      const k = tab.dataset.cli || 'brew';
-      if (cliOutput) cliOutput.textContent = cliCmds[k];
-    });
-  });
-  cliCopy?.addEventListener('click', () => {
-    if (cliOutput) navigator.clipboard?.writeText(cliOutput.textContent || '').catch(() => {});
-    cliCopy.textContent = '✓ Copied!';
-    setTimeout(() => {
-      cliCopy.textContent = 'Copy';
-    }, 1800);
-  });
-
-  // 9. FAQ Accordion
+  // 7. FAQ Accordion
   document.querySelectorAll('.faq-q').forEach((q) => {
     q.addEventListener('click', () => {
-      const item = q.closest('.faq-item');
-      item?.classList.toggle('open');
+      q.closest('.faq-item')?.classList.toggle('open');
     });
+  });
+
+  // 8. 15-Day Free Trial Modal & Polar.sh Checkout Modal
+  const trialModal = document.getElementById('trialModal');
+  const buyModal = document.getElementById('buyModal');
+  const trialForm = document.getElementById('trialForm');
+  const trialEmailInput = document.getElementById('trialEmailInput');
+  const trialSuccess = document.getElementById('trialSuccess');
+  const trialEmailEcho = document.getElementById('trialEmailEcho');
+  const buyEmailInput = document.getElementById('buyEmailInput');
+  const polarCheckoutLink = document.getElementById('polarCheckoutLink');
+
+  const closeAllModals = () => {
+    trialModal?.classList.remove('open');
+    buyModal?.classList.remove('open');
+  };
+
+  document.querySelectorAll('.js-open-trial').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      closeAllModals();
+      trialModal?.classList.add('open');
+      setTimeout(() => trialEmailInput?.focus(), 60);
+    });
+  });
+
+  document.querySelectorAll('.js-open-buy').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      closeAllModals();
+      buyModal?.classList.add('open');
+      setTimeout(() => buyEmailInput?.focus(), 60);
+    });
+  });
+
+  document.querySelectorAll('.js-close-modal').forEach((btn) => {
+    btn.addEventListener('click', closeAllModals);
+  });
+  [trialModal, buyModal].forEach((m) => {
+    m?.addEventListener('click', (e) => {
+      if (e.target === m) closeAllModals();
+    });
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAllModals();
+  });
+
+  trialForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = trialEmailInput?.value.trim();
+    if (!email) return;
+    if (trialEmailEcho) {
+      trialEmailEcho.textContent = `Linked to ${email} · Full access for 15 days. After that, $5/yr ($2.50/yr with FIRST100).`;
+    }
+    if (trialSuccess) trialSuccess.style.display = 'block';
+    if (buyEmailInput) buyEmailInput.value = email;
+  });
+
+  buyEmailInput?.addEventListener('input', () => {
+    const email = buyEmailInput.value.trim();
+    const base = 'https://polar.sh/checkout/?discount_code=FIRST100';
+    if (polarCheckoutLink) {
+      polarCheckoutLink.href = email ? `${base}&customer_email=${encodeURIComponent(email)}` : base;
+    }
   });
 })();

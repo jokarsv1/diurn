@@ -28,8 +28,8 @@ const VIBES: Array<{ id: AccentVibe; label: string; grad: string }> = [
 
 const NLP_PRESETS = [
   'Coffee with Priya tomorrow 4:30pm at Third Wave /Personal',
-  'Design Critique Thu 2pm-3pm on Zoom /Work remind 10m',
-  'todo: ship launch tweet by Fri 5pm /Work',
+  'Dinner with Mom Thu 7:30pm at Burma Burma /Personal remind 30m',
+  'todo: Book anniversary table by Fri 5pm /Personal',
 ];
 
 export function OnboardingWizard({
@@ -106,17 +106,17 @@ export function OnboardingWizard({
                   letterSpacing: '-0.03em',
                 }}
               >
-                {step === 1 && 'Make your calendar feel alive.'}
-                {step === 2 && 'Plug in your calendars (or stay 100% local).'}
-                {step === 3 && 'Try < 1ms offline natural language.'}
+                {step === 1 && 'Make your calendar feel calm & alive.'}
+                {step === 2 && 'Connect your calendars in one tap.'}
+                {step === 3 && 'Type plans like you text a friend.'}
               </h2>
               <p style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
                 {step === 1 &&
-                  'Fast, private, and works offline. No account needed. Pick the look you love.'}
+                  'Includes a 15-day free trial (then $5/yr · 50% off for first 100 users). Pick your favorite look.'}
                 {step === 2 &&
-                  'Connect Google, Outlook, or Apple iCloud directly. Your passwords stay safely on your computer.'}
+                  'Sync Google, Outlook, or Apple iCloud directly. Your passwords stay safely on your computer.'}
                 {step === 3 &&
-                  'Type naturally like you text. Works instantly — even on a flight without Wi-Fi.'}
+                  'Type naturally — works instantly, even on a flight without Wi-Fi.'}
               </p>
             </div>
           </div>
@@ -341,7 +341,7 @@ export function OnboardingWizard({
                   {preview.videoProvider && <span className="chip teal">📹 {preview.videoProvider}</span>}
                   {preview.location && <span className="chip amber">📍 {preview.location}</span>}
                   {preview.remindMinutes && <span className="chip plum">🔔 {preview.remindMinutes}m</span>}
-                  <span className="chip rose">0.49ms · 100% offline</span>
+                  <span className="chip rose">⚡ Instant · Works offline</span>
                 </div>
               )}
 

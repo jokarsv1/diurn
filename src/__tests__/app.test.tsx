@@ -181,4 +181,24 @@ describe('Diurn Desktop UI, Onboarding & QA Edge Cases', () => {
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(screen.getAllByText(/Flight 6E214 BLR → DEL/i).length).toBeGreaterThan(0);
   });
+
+  it('starts a 15-day email free trial, exposes Polar.sh 50% off checkout, and activates a license key', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /15-day trial|Trial/i }));
+    expect(screen.getByRole('dialog', { name: 'Trial and License' })).toBeInTheDocument();
+
+    const emailInput = screen.getByLabelText('Trial email address');
+    fireEvent.change(emailInput, { target: { value: 'maya@example.com' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start Trial' }));
+    expect(screen.getAllByText(/maya@example\.com/i).length).toBeGreaterThan(0);
+
+    const checkoutLink = screen.getByRole('link', { name: /Pay Securely with Polar\.sh/i });
+    expect(checkoutLink).toHaveAttribute('href', expect.stringContaining('discount_code=FIRST100'));
+    expect(checkoutLink).toHaveAttribute('href', expect.stringContaining('customer_email=maya%40example.com'));
+
+    const keyInput = screen.getByLabelText('Polar license key');
+    fireEvent.change(keyInput, { target: { value: 'DIURN-2026-POLAR-KEY1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Activate' }));
+    expect(screen.getByText(/Your Diurn license is active/i)).toBeInTheDocument();
+  });
 });

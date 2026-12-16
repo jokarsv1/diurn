@@ -4,6 +4,11 @@ import { ImportSwitchModal } from './components/ImportSwitchModal';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { SettingsModal } from './components/SettingsModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
+import {
+  getTrialDaysRemaining,
+  TrialLicenseModal,
+  type TrialLicenseState,
+} from './components/TrialLicenseModal';
 import { invokeTauri, parseNlpLocal } from './lib/ipc';
 import {
   checkProposeSlotGuardrailLocal,
@@ -41,43 +46,43 @@ const DAYS = [
 ] as const;
 
 const HOURS = Array.from({ length: 14 }, (_, i) => i + 8); // 08:00..21:00
-const EMOJI_BADGES = ['🚀', '🧠', '☕', '🎧', '🦷', '⚡', '✨', '🎯'] as const;
+const EMOJI_BADGES = ['✨', '🎧', '☕', '🧘', '🦷', '✈️', '🎉', '💼'] as const;
 
 const INITIAL_CALENDARS: CalendarInfo[] = [
   { id: 'work', accountId: 'acc-g', provider: 'google', name: 'Work (Google)', colorToken: 'cobalt', hexColor: '#2563EB', isReadOnly: false, isVisible: true },
-  { id: 'm365', accountId: 'acc-ms', provider: 'microsoft', name: 'Client (Outlook M365)', colorToken: 'vermilion', hexColor: '#E04F26', isReadOnly: false, isVisible: true },
+  { id: 'm365', accountId: 'acc-ms', provider: 'microsoft', name: 'Client (Outlook)', colorToken: 'vermilion', hexColor: '#E04F26', isReadOnly: false, isVisible: true },
   { id: 'personal', accountId: 'acc-ic', provider: 'icloud_caldav', name: 'Personal (iCloud)', colorToken: 'teal', hexColor: '#0D9488', isReadOnly: false, isVisible: true },
-  { id: 'focus', accountId: 'acc-local', provider: 'local', name: 'Deep Work Blocks', colorToken: 'amber', hexColor: '#CA8A04', isReadOnly: false, isVisible: true },
-  { id: 'mirror', accountId: 'acc-g', provider: 'google', name: 'Mirrored Busy Blocks', colorToken: 'slate', hexColor: '#64748B', isReadOnly: false, isVisible: true },
+  { id: 'focus', accountId: 'acc-local', provider: 'local', name: 'Focus Time', colorToken: 'amber', hexColor: '#CA8A04', isReadOnly: false, isVisible: true },
+  { id: 'mirror', accountId: 'acc-g', provider: 'google', name: 'Private Busy Blocks', colorToken: 'slate', hexColor: '#64748B', isReadOnly: false, isVisible: true },
 ];
 
 const INITIAL_SETS: CalendarSetInfo[] = [
   { id: 'all', name: 'All Calendars', shortcutSlot: 1, calendarIds: ['work', 'm365', 'personal', 'focus', 'mirror'] },
-  { id: 'work', name: 'Work Focus', shortcutSlot: 2, calendarIds: ['work', 'm365', 'focus', 'mirror'] },
+  { id: 'work', name: 'Work Mode', shortcutSlot: 2, calendarIds: ['work', 'm365', 'focus', 'mirror'] },
   { id: 'personal', name: 'Personal & Life', shortcutSlot: 3, calendarIds: ['personal'] },
 ];
 
 const INITIAL_EVENTS: CalendarEvent[] = [
-  { id: 'e1', calendarId: 'work', emoji: '⚡', title: 'Engineering Standup', dayOffset: 1, startHour: 9.5, durationHours: 0.5, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Google Meet', videoUrl: 'https://meet.google.com/abc-defg-hij', notes: '- Sprint priorities\n- Launch checklist review' },
-  { id: 'e2', calendarId: 'work', emoji: '🚀', title: 'Product Roadmap Review', dayOffset: 1, startHour: 15, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Zoom', videoUrl: 'https://us06web.zoom.us/j/89123456789', notes: '## Agenda\n- Finalize launch date\n- Review onboarding feedback' },
-  { id: 'e3', calendarId: 'focus', emoji: '🧠', title: 'Deep Work: Launch Strategy', dayOffset: 1, startHour: 10.5, durationHours: 2, timezone: 'Asia/Kolkata', isAllDay: false, notes: 'Protected focus block — notifications muted' },
+  { id: 'e1', calendarId: 'work', emoji: '☀️', title: 'Morning Team Huddle', dayOffset: 1, startHour: 9.5, durationHours: 0.5, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Google Meet', videoUrl: 'https://meet.google.com/abc-defg-hij', notes: '- Quick check-in for the week\n- Align on Friday presentation' },
+  { id: 'e2', calendarId: 'work', emoji: '💼', title: 'Client Proposal Review', dayOffset: 1, startHour: 15, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Zoom', videoUrl: 'https://us06web.zoom.us/j/89123456789', notes: '## Agenda\n- Walk through updated budget\n- Confirm timeline' },
+  { id: 'e3', calendarId: 'focus', emoji: '🎧', title: 'Focus Time: Presentation Prep', dayOffset: 1, startHour: 10.5, durationHours: 2, timezone: 'Asia/Kolkata', isAllDay: false, notes: 'Protected quiet time — notifications muted' },
   { id: 'e4', calendarId: 'personal', emoji: '🦷', title: 'Dentist Appointment', dayOffset: 1, startHour: 18.5, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, location: 'Koramangala Clinic', notes: '' },
   { id: 'e5', calendarId: 'mirror', title: 'Personal — Busy', dayOffset: 1, startHour: 18.5, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, isMirroredShadow: true, notes: 'Auto-blocked from your Personal calendar (title kept private)' },
-  { id: 'e6', calendarId: 'm365', emoji: '🎯', title: 'Client Catch-up w/ Elena', dayOffset: 2, startHour: 11, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Microsoft Teams', videoUrl: 'https://teams.microsoft.com/l/meetup-join/demo', notes: 'Walk through Q1 milestones' },
-  { id: 'e7', calendarId: 'work', emoji: '☕', title: 'Sync with Priya', dayOffset: 3, startHour: 15, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Zoom', notes: '' },
+  { id: 'e6', calendarId: 'm365', emoji: '☕', title: 'Coffee Catch-up w/ Elena', dayOffset: 2, startHour: 11, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Microsoft Teams', videoUrl: 'https://teams.microsoft.com/l/meetup-join/demo', notes: 'Catch up on Q1 plans' },
+  { id: 'e7', calendarId: 'work', emoji: '✨', title: 'Sync with Priya', dayOffset: 3, startHour: 15, durationHours: 1, timezone: 'Asia/Kolkata', isAllDay: false, videoProvider: 'Zoom', notes: '' },
 ];
 
 const INITIAL_TASKS: TaskRecord[] = [
-  { id: 't1', source: 'Todoist', title: 'Finalize launch deck slides', estimatedHours: 1.5, done: false },
-  { id: 't2', source: 'Local', title: 'Book flights for Mumbai offsite', estimatedHours: 1, done: false },
+  { id: 't1', source: 'Todoist', title: 'Finish presentation slides', estimatedHours: 1.5, done: false },
+  { id: 't2', source: 'Local', title: 'Book flights for Goa weekend', estimatedHours: 1, done: false },
   { id: 't3', source: 'Apple Reminders', title: 'Pick up running shoes', estimatedHours: 0.5, done: false },
-  { id: 't4', source: 'Google Tasks', title: 'Send investor update draft', estimatedHours: 1, done: false },
+  { id: 't4', source: 'Google Tasks', title: 'Book anniversary dinner table', estimatedHours: 0.5, done: false },
 ];
 
 const INITIAL_PROVIDERS: ProviderConnection[] = [
-  { id: 'google', name: '1. Google Calendar', subtitle: 'Instant two-way sync directly with your Google account', connected: true, accountEmail: 'founder@diurn.app' },
-  { id: 'microsoft', name: '2. Outlook / Microsoft 365', subtitle: 'Two-way sync for work & personal Outlook calendars', connected: true, accountEmail: 'founder@company.com' },
-  { id: 'icloud', name: '3. Apple iCloud Calendar', subtitle: 'Syncs seamlessly across Mac, iPhone, and Windows', connected: true, accountEmail: 'founder@icloud.com' },
+  { id: 'google', name: '1. Google Calendar', subtitle: 'Instant two-way sync directly with your Google account', connected: true, accountEmail: 'you@gmail.com' },
+  { id: 'microsoft', name: '2. Outlook / Microsoft 365', subtitle: 'Two-way sync for work & personal Outlook calendars', connected: true, accountEmail: 'you@company.com' },
+  { id: 'icloud', name: '3. Apple iCloud Calendar', subtitle: 'Syncs seamlessly across Mac, iPhone, and Windows', connected: true, accountEmail: 'you@icloud.com' },
 ];
 
 function fmtHour(h: number): string {
@@ -158,6 +163,19 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
   const [onboardingOpen, setOnboardingOpen] = useState<boolean>(
     initialOnboardingOpen ?? shouldOpenOnboardingByDefault()
   );
+  const [trialModalOpen, setTrialModalOpen] = useState(false);
+  const [trialState, setTrialState] = useState<TrialLicenseState>(() => {
+    if (typeof window === 'undefined') {
+      return { email: '', trialStartedAt: Date.now(), licenseKey: null, status: 'trial' };
+    }
+    try {
+      const saved = window.localStorage.getItem('diurn_trial_v1');
+      if (saved) return JSON.parse(saved) as TrialLicenseState;
+    } catch {
+      // ignore
+    }
+    return { email: '', trialStartedAt: null, licenseKey: null, status: 'unstarted' };
+  });
   const [menuBarOpen, setMenuBarOpen] = useState(false);
   const [joinBannerOpen, setJoinBannerOpen] = useState(true);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -569,6 +587,17 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
         </div>
 
         <div className="topbar-group">
+          <button
+            className={`btn ${trialState.status === 'licensed' ? 'btn-outline' : 'btn-primary'}`}
+            onClick={() => setTrialModalOpen(true)}
+            title="15-day free trial & Polar.sh $5/yr license (50% off for first 100 users)"
+          >
+            {trialState.status === 'licensed'
+              ? '✓ Annual Active'
+              : trialState.status === 'trial'
+              ? `✨ ${getTrialDaysRemaining(trialState.trialStartedAt)}d trial · $2.50/yr`
+              : '✨ 15-day trial · $2.50/yr'}
+          </button>
           <button
             className={`btn ${proposeMode ? 'btn-primary' : 'btn-outline'}`}
             onClick={() => setProposeMode((v) => !v)}
@@ -1677,6 +1706,43 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
           }}
           onCreateFirstEvent={(phrase) => commitPhrase(phrase)}
           onComplete={completeOnboarding}
+        />
+      )}
+
+      {/* 15-DAY EMAIL FREE TRIAL & POLAR.SH LICENSE MODAL */}
+      {trialModalOpen && (
+        <TrialLicenseModal
+          state={trialState}
+          onStartTrial={(email) => {
+            const next: TrialLicenseState = {
+              email,
+              trialStartedAt: Date.now(),
+              licenseKey: null,
+              status: 'trial',
+            };
+            setTrialState(next);
+            try {
+              window.localStorage.setItem('diurn_trial_v1', JSON.stringify(next));
+            } catch {
+              // ignore storage errors
+            }
+            showToast(`15-day free trial started for ${email}!`);
+          }}
+          onActivateLicense={(key) => {
+            const next: TrialLicenseState = {
+              ...trialState,
+              licenseKey: key,
+              status: 'licensed',
+            };
+            setTrialState(next);
+            try {
+              window.localStorage.setItem('diurn_trial_v1', JSON.stringify(next));
+            } catch {
+              // ignore storage errors
+            }
+            showToast('Polar.sh license activated — thank you for supporting Diurn!');
+          }}
+          onClose={() => setTrialModalOpen(false)}
         />
       )}
 

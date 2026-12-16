@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Diurn — The Fast, Private Calendar App for macOS &amp; Windows</title>
-    <meta name="description" content="Fast, private, keyboard-first desktop calendar for macOS & Windows. Instant offline natural language, Google + Outlook + iCloud sync, private Busy Mirroring — Free open-source core, $5/yr Pro." />
+    <title>Diurn — One Calm, Fast Calendar for Mac &amp; Windows ($5/yr)</title>
+    <meta name="description" content="One calm, fast, private calendar for Mac & Windows. Start a 15-day free trial with your email, then $5/year — 50% off ($2.50/yr) for our first 100 users." />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M20 18h13c9.5 0 15 5.5 15 14s-5.5 14-15 14H20V18zm9 8v12h4c4.2 0 6.5-2.2 6.5-6s-2.3-6-6.5-6h-4z' fill='white'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -20,7 +20,7 @@
     </div>
     <div class="grid-mesh" aria-hidden="true"></div>
 
-    <!-- FLOATING GLASS NAVBAR -->
+    <!-- 1. STICKY GLASS NAVBAR (SUPERCMD HIERARCHY: LINKS + TRY FREE + BUY NOW) -->
     <div class="nav-wrap">
       <nav class="navbar" aria-label="Main navigation">
         <a href="#" class="nav-brand">
@@ -28,97 +28,115 @@
           <span>Diurn</span>
         </a>
         <div class="nav-links">
-          <a href="#features">Features</a>
-          <a href="#speed">Speed</a>
+          <a href="#see-it-work">See it work</a>
+          <a href="#features">Everything included</a>
           <a href="#compare">Compare</a>
-          <a href="#download">Download</a>
+          <a href="#savings">Pricing</a>
           <a href="#faq">FAQ</a>
         </div>
         <div class="nav-actions">
           <button id="themeToggle" class="cta-btn cta-ghost cta-sm" aria-label="Toggle theme">☀️ Light</button>
-          <a href="https://github.com/jokarsv1/diurn" target="_blank" rel="noopener" class="cta-btn cta-ghost cta-sm">★ GitHub</a>
-          <a href="#download" class="cta-btn cta-primary cta-sm">Download Free</a>
+          <button class="cta-btn cta-ghost cta-sm js-open-trial">15-day free trial</button>
+          <button class="cta-btn cta-primary cta-sm js-open-buy">Buy now · $2.50/yr</button>
         </div>
       </nav>
     </div>
 
-    <!-- HERO + SCROLL-TILTED LIVE INTERACTIVE APP SHOWCASE -->
+    <!-- 2. HERO SECTION (TOP OFFER + DUAL CTAs + LIVE INTERACTIVE DEMO) -->
     <header class="hero">
       <div class="container">
-        <div class="hero-badge">
-          <span class="badge-dot"></span>
-          <span>v0.1.0 · Free Open Source · $5/yr Pro · macOS &amp; Windows</span>
-        </div>
-        <h1>Your calendar, finally yours.</h1>
-        <p class="hero-sub">
-          A fast, private desktop calendar for macOS &amp; Windows.
-          Type events in plain English <strong>offline</strong>, sync Google, Outlook &amp; iCloud directly,
-          and block busy times privately — <strong>Free core</strong>, optional <strong>$5/yr Pro</strong>.
-        </p>
-        <div class="hero-ctas">
-          <a id="heroDownloadBtn" href="#download" class="cta-btn cta-primary">Download Free (macOS &amp; Windows) →</a>
-          <a href="https://github.com/jokarsv1/diurn" target="_blank" rel="noopener" class="cta-btn cta-ghost">View Open Source on GitHub</a>
-        </div>
-        <div class="hero-meta">
-          Native macOS &amp; Windows app · Encrypted on your device · Zero tracking · Works offline on flights
+        <div class="launch-pill">
+          <span class="live-dot"></span>
+          <span>🎉 First 100 Users Launch Offer · 50% OFF ($2.50/yr instead of $5/yr)</span>
         </div>
 
-        <!-- LIVE TRY-IT DESKTOP WINDOW WITH SCROLL-LINKED 3D PERSPECTIVE -->
+        <h1>One calm calendar for work &amp; real life.</h1>
+
+        <p class="hero-sub">
+          Type plans like you text a friend. Bring Google, Outlook &amp; Apple iCloud together in one fast, private app for Mac &amp; Windows.
+        </p>
+
+        <div class="hero-ctas">
+          <button class="cta-btn cta-primary js-open-buy">
+            <span>Buy now · $2.50/yr</span>
+            <span class="strike-price">$5/yr</span>
+          </button>
+          <button class="cta-btn cta-ghost js-open-trial">
+            Start 15-day free trial →
+          </button>
+        </div>
+
+        <div class="offer-strip">
+          <span>✨ 50% off for first 100 users</span>
+          <span>·</span>
+          <span>📧 15-day free trial with your email</span>
+          <span>·</span>
+          <span>💻 Mac &amp; Windows included</span>
+          <span>·</span>
+          <span>Cancel anytime</span>
+        </div>
+        <div class="hero-platform-note">
+          Works on macOS &amp; Windows 10/11 · Syncs Google, Outlook &amp; iCloud · Works offline on flights
+        </div>
+
+        <!-- SCROLL-TILTED LIVE INTERACTIVE DESKTOP SHOWCASE -->
         <div class="stage-wrap">
           <div id="heroWindow" class="app-window">
             <div class="win-bar">
               <div class="traffic-lights">
                 <span class="tl-r"></span><span class="tl-y"></span><span class="tl-g"></span>
               </div>
-              <div style="font-size:12px;font-weight:700;color:var(--ink-2);font-family:var(--font-mono);">
-                Diurn Desktop App · Try typing an event live ↓
+              <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);">
+                Diurn for Mac &amp; Windows · Try typing a real plan below ↓
               </div>
-              <div id="demoLatency" style="font-size:11.5px;color:var(--mint);font-family:var(--font-mono);font-weight:700;">
-                0.49ms · offline
+              <div id="demoLatency" style="font-size:12px;color:var(--mint);font-weight:700;">
+                ⚡ Instant · Works offline
               </div>
             </div>
 
             <div class="live-demo-bar">
               <div class="demo-input-box">
-                <span style="font-size:16px;">⚡</span>
+                <span style="font-size:17px;">✨</span>
                 <input
                   id="demoNlpInput"
                   class="demo-input"
-                  aria-label="Try Diurn offline quick-add bar"
-                  value="Sync with Priya Thu 3pm-4pm on Zoom /Work remind 10m"
+                  aria-label="Try typing an event in plain English"
+                  value="Dinner with Mom Thu 7:30pm at Burma Burma /Personal remind 30m"
                 />
-                <button id="demoAddBtn" class="cta-btn cta-primary cta-sm">Add to Grid ↵</button>
+                <button id="demoAddBtn" class="cta-btn cta-primary cta-sm">Add to Week ↵</button>
               </div>
               <div id="demoTokens" class="demo-tokens"></div>
               <div class="preset-row">
-                <button class="preset-chip" data-phrase="Coffee with Arjun tmrw half past 4 /Personal">✨ Indian English idiom</button>
-                <button class="preset-chip" data-phrase="Deep Work Fri 10am-12pm /Focus">🧠 Deep work block</button>
-                <button class="preset-chip" data-phrase="todo: ship landing page Fri 5pm /Work">☑ Quick task</button>
+                <button class="preset-chip" data-phrase="Coffee with Maya tomorrow half past 4 /Personal">☕ Coffee with Maya</button>
+                <button class="preset-chip" data-phrase="Flight to Goa Fri 7:30am PNR XK92PQ /Travel">✈️ Flight to Goa</button>
+                <button class="preset-chip" data-phrase="School pickup Wed 3:30pm /Family remind 15m">🎒 School pickup</button>
+                <button class="preset-chip" data-phrase="todo: Book anniversary table Fri 5pm /Personal">✅ Quick reminder</button>
               </div>
             </div>
 
             <div class="demo-grid">
               <div id="day-0" class="demo-day">
                 <div class="demo-day-head"><span>Mon 14</span><span>☀️ 27°</span></div>
-                <div class="demo-ev"><strong>⚡ Sprint Kickoff</strong><span>10:00 AM · Meet</span></div>
+                <div class="demo-ev teal"><strong>🧘 Morning Yoga</strong><span>7:30 AM · 45 min</span></div>
+                <div class="demo-ev"><strong>🤝 Client Kickoff</strong><span>10:30 AM · Zoom</span></div>
               </div>
               <div id="day-1" class="demo-day">
                 <div class="demo-day-head today"><span>Tue 15 · TODAY</span><span>⛅ 26°</span></div>
-                <div class="demo-ev amber"><strong>🧠 Deep Work: Product Spec</strong><span>10:30 AM · 2h</span></div>
-                <div class="demo-ev"><strong>🚀 Design Review</strong><span>3:00 PM · Zoom</span></div>
-                <div class="demo-ev teal"><strong>🦷 Dentist</strong><span>6:30 PM · iCloud</span></div>
-                <div class="demo-ev mirror"><strong>🔒 Personal — Busy</strong><span>6:30 PM · Mirrored</span></div>
+                <div class="demo-ev amber"><strong>🎧 Focus Time (Protected)</strong><span>10:00 AM · 2h</span></div>
+                <div class="demo-ev"><strong>💼 Proposal Review</strong><span>3:00 PM · Google Meet</span></div>
+                <div class="demo-ev teal"><strong>🦷 Dentist Visit</strong><span>6:30 PM · Personal</span></div>
+                <div class="demo-ev mirror"><strong>🔒 Busy (Private)</strong><span>6:30 PM · Work Blocked</span></div>
               </div>
               <div id="day-2" class="demo-day">
                 <div class="demo-day-head"><span>Wed 16</span><span>☀️ 28°</span></div>
-                <div class="demo-ev pink"><strong>🎯 Client Sync w/ Elena</strong><span>11:00 AM · Teams</span></div>
+                <div class="demo-ev pink"><strong>☕ Coffee w/ Elena</strong><span>11:00 AM · Third Wave</span></div>
               </div>
               <div id="day-3" class="demo-day">
                 <div class="demo-day-head"><span>Thu 17</span><span>🌦 24°</span></div>
               </div>
               <div id="day-4" class="demo-day">
                 <div class="demo-day-head"><span>Fri 18</span><span>☀️ 27°</span></div>
-                <div class="demo-ev amber"><strong>✨ Founder Demo</strong><span>4:00 PM · Zoom</span></div>
+                <div class="demo-ev amber"><strong>🎉 Team Lunch</strong><span>1:00 PM · Koramangala</span></div>
               </div>
             </div>
           </div>
@@ -126,154 +144,239 @@
       </div>
     </header>
 
-    <!-- KINETIC MARQUEE -->
-    <div class="marquee-wrap" aria-hidden="true">
-      <div class="marquee-track">
-        <span class="marquee-item">⚡ Instant Offline Quick-Add</span>
-        <span class="marquee-item">🔒 Encrypted on Your Device</span>
-        <span class="marquee-item">🛡️ Private Busy Mirroring</span>
-        <span class="marquee-item">📅 Google + Outlook + iCloud</span>
-        <span class="marquee-item">🧠 Optional AI (Off by Default)</span>
-        <span class="marquee-item">🍏 macOS + 🪟 Windows</span>
-        <span class="marquee-item">⌨️ Cmd/Ctrl+K Command Palette</span>
-        <span class="marquee-item">💎 Free Core · $5/yr Pro</span>
-        <!-- duplicate for seamless infinite loop -->
-        <span class="marquee-item">⚡ Instant Offline Quick-Add</span>
-        <span class="marquee-item">🔒 Encrypted on Your Device</span>
-        <span class="marquee-item">🛡️ Private Busy Mirroring</span>
-        <span class="marquee-item">📅 Google + Outlook + iCloud</span>
-        <span class="marquee-item">🧠 Optional AI (Off by Default)</span>
-        <span class="marquee-item">🍏 macOS + 🪟 Windows</span>
-        <span class="marquee-item">⌨️ Cmd/Ctrl+K Command Palette</span>
-        <span class="marquee-item">💎 Free Core · $5/yr Pro</span>
-      </div>
-    </div>
-
-    <!-- INTERACTIVE BENTO FEATURES -->
-    <section id="features">
+    <!-- 3. SPEED & LIGHTWEIGHT BAND (SUPERCMD "NEW / 3x LIGHTER" SECTION) -->
+    <section id="speed">
       <div class="container">
         <div class="reveal">
-          <div class="section-kicker">Built for real speed</div>
-          <h2 class="section-title">Everything you pay $57–$180/yr for.<br />Fast, private, and $5/yr.</h2>
+          <div class="section-kicker">Fast by design</div>
+          <h2 class="section-title">Feels effortless. Opens in a blink.</h2>
           <p class="section-sub">
-            Zero cloud servers storing your schedule. Built as a lightweight native desktop app tested with 100,000 events and tricky daylight saving changes.
+            Most modern calendar apps are heavy web pages disguised as desktop apps. Diurn is a feather-light native app that never slows down your laptop or drains your battery.
           </p>
         </div>
 
-        <div class="bento">
-          <!-- CARD 1: BUSY MIRRORING -->
-          <div class="bento-card span-7 reveal">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-              <h3>🛡️ Private Cross-Calendar Busy Mirroring</h3>
-              <button id="mirrorToggleBtn" class="switch-pill">🛡️ Mirroring ON</button>
+        <div class="speed-hero-grid">
+          <div class="card speed-card reveal">
+            <div>
+              <div style="font-size:13px;font-weight:700;color:var(--ink-3);margin-bottom:8px;">BATTERY &amp; MEMORY FRIENDLY</div>
+              <div class="big-callout">3× lighter on your laptop.</div>
+              <p style="color:var(--ink-2);font-size:15px;margin-top:10px;">
+                Switch weeks, search 10 years of appointments, and drag tasks around with zero spinning wheels — even without Wi-Fi.
+              </p>
             </div>
-            <p>
-              Keep personal appointments off your coworkers' radar without getting double-booked. Diurn automatically blocks your work calendar as "Busy" while hiding personal event titles.
-            </p>
-            <div class="mirror-demo">
-              <div class="mirror-box">
-                <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:6px;">PERSONAL (iCLOUD)</div>
-                <div class="demo-ev teal"><strong>🦷 Dentist Root Canal</strong><span>6:30 – 7:30 PM · Koramangala</span></div>
-              </div>
-              <div style="font-size:20px;font-weight:800;color:#818cf8;text-align:center;">→</div>
-              <div id="mirrorTargetCard" class="mirror-box">
-                <div style="font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:6px;">WORK (GOOGLE)</div>
-                <div class="demo-ev mirror"><strong>🔒 Personal — Busy</strong><span>6:30 – 7:30 PM · Title Hidden</span></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 2: VERIFIED SPEED -->
-          <div id="speed" class="bento-card span-5 reveal">
-            <h3>🚀 Tested on 100,000 Events</h3>
-            <p>Instant switching, instant search, and zero lag — even with 10 years of meetings on a flight.</p>
-            <div class="stat-grid">
-              <div class="stat-tile">
-                <div class="stat-num" data-target="0.49" data-decimals="2" data-suffix="ms">0.49ms</div>
-                <div class="stat-label">Offline Quick-Add</div>
-              </div>
-              <div class="stat-tile">
-                <div class="stat-num" data-target="0.78" data-decimals="2" data-suffix="ms">0.78ms</div>
-                <div class="stat-label">10-Year Search</div>
-              </div>
-              <div class="stat-tile">
-                <div class="stat-num" data-target="100" data-decimals="0" data-suffix="%">100%</div>
-                <div class="stat-label">Plain-English Accuracy</div>
-              </div>
-              <div class="stat-tile">
-                <div class="stat-num" data-target="5" data-decimals="0" data-prefix="$" data-suffix="/yr">$5/yr</div>
-                <div class="stat-label">Optional Pro Pack</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 3: TOP 3 DIRECT SYNC -->
-          <div class="bento-card span-6 reveal">
-            <h3>🔄 Google, Outlook &amp; iCloud. Direct Sync.</h3>
-            <p>
-              Connect <strong>Google Calendar</strong>, <strong>Outlook / Microsoft 365</strong>, and <strong>Apple iCloud</strong> directly from your Mac or Windows PC.
-              No middleman server ever reads your schedule, and offline edits sync cleanly the moment you reconnect.
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
-              <span class="tok-pill">Google Calendar</span>
-              <span class="tok-pill pink">Outlook / M365</span>
-              <span class="tok-pill mint">Apple iCloud</span>
-              <span class="tok-pill amber">Smart Conflict Merge</span>
-            </div>
-          </div>
-
-          <!-- CARD 4: OPTIONAL AI -->
-          <div class="bento-card span-6 reveal">
-            <h3>🧠 Optional AI (Off by Default)</h3>
-            <p>
-              Everything — including plain-English quick-add — works 100% offline with zero AI required. Want extra smarts? Connect Ollama locally or plug in your own key.
-            </p>
-            <div class="cli-tabs" style="margin-top:4px;flex-wrap:wrap;">
-              <button class="cli-tab active" data-ai-choice="Off">Off (Default)</button>
-              <button class="cli-tab" data-ai-choice="Ollama">Ollama (Local)</button>
-              <button class="cli-tab" data-ai-choice="Claude">Claude</button>
-              <button class="cli-tab" data-ai-choice="OpenAI">OpenAI</button>
-              <button class="cli-tab" data-ai-choice="Gemini">Gemini</button>
-            </div>
-            <div id="aiPrivacyStatus" style="font-size:12.5px;color:var(--mint);font-weight:600;margin-top:4px;">
-              🔒 Nothing leaves your device. Quick-add, search, and travel parsing all work 100% offline.
-            </div>
-          </div>
-
-          <!-- CARD 5: ZERO-FRICTION SWITCH + GUARDRAILS + TRAVEL -->
-          <div class="bento-card span-12 reveal">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;">
+            <div class="bar-compare">
               <div>
-                <h3 style="font-size:18px;margin-bottom:6px;">🚀 Switch in 60 Seconds</h3>
-                <p>Drop a calendar or task export from Fantastical, Google, Apple, Outlook, or Todoist. Preview before importing, skip duplicates automatically, and keep your familiar keyboard shortcuts.</p>
+                <div class="bar-row-label"><span>Diurn Desktop App</span><span style="color:var(--mint);">Feather-light · Instant</span></div>
+                <div class="bar-track"><div class="bar-fill diurn" data-bar-width="28%"></div></div>
               </div>
               <div>
-                <h3 style="font-size:18px;margin-bottom:6px;">🛡️ Focus &amp; Meeting Guardrails</h3>
-                <p>Set daily call caps, protected 2h deep-work floors, and Friday 4 PM cutoffs. Guardrails show quietly inside Today&apos;s Energy and protect your shared availability automatically.</p>
+                <div class="bar-row-label"><span style="color:var(--ink-3);">Typical Browser-Based Calendar Apps</span><span style="color:var(--ink-3);">3× heavier</span></div>
+                <div class="bar-track"><div class="bar-fill heavy" data-bar-width="92%"></div></div>
               </div>
-              <div>
-                <h3 style="font-size:18px;margin-bottom:6px;">✈️ Offline Travel &amp; Booking Parser</h3>
-                <p>Paste any flight, hotel, train, or restaurant confirmation into the Magic Bar to create a clean itinerary card instantly — zero inbox permissions required.</p>
+            </div>
+          </div>
+
+          <div class="metric-stack">
+            <div class="card metric-tile reveal reveal-delay-1">
+              <div class="metric-copy">
+                <strong>Instant 10-Year Search</strong>
+                <span>Find that dentist visit or flight from 2022 before you finish typing.</span>
               </div>
+              <div class="metric-val" data-target="0.8" data-decimals="1" data-suffix="ms">0.8ms</div>
+            </div>
+            <div class="card metric-tile reveal reveal-delay-2">
+              <div class="metric-copy">
+                <strong>Works on Flights</strong>
+                <span>Plan your whole week offline; syncs automatically when you land.</span>
+              </div>
+              <div class="metric-val" data-target="100" data-decimals="0" data-suffix="%">100%</div>
+            </div>
+            <div class="card metric-tile reveal reveal-delay-3">
+              <div class="metric-copy">
+                <strong>Honest Launch Price</strong>
+                <span>First 100 users lock in 50% off after their 15-day free trial.</span>
+              </div>
+              <div class="metric-val" data-target="2.50" data-decimals="2" data-prefix="$" data-suffix="/yr">$2.50/yr</div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- COMPETITOR COMPARISON -->
+    <!-- 4. IN PRACTICE — SEE IT ACTUALLY WORK (ILLUSTRATED EVERYDAY USE CASES) -->
+    <section id="see-it-work">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-kicker">In practice</div>
+          <h2 class="section-title">See how it calms your everyday week.</h2>
+          <p class="section-sub">
+            Built for real schedules — work calls, family pickups, flights, gym sessions, and quiet afternoons. Zero complicated setup.
+          </p>
+        </div>
+
+        <div class="showcase-grid">
+          <!-- CARD 1: EVERYDAY LIFE -->
+          <article class="card showcase-card reveal">
+            <div class="showcase-art-wrap">
+              <img src="./assets/everyday-life.jpg" alt="Work, family, yoga, coffee, and birthdays organized calmly" class="showcase-art" />
+              <span class="art-badge">✨ Everyday Life</span>
+            </div>
+            <div class="showcase-body">
+              <h3>Work, family &amp; fun — never jumbled together</h3>
+              <p>
+                Keep all your calendars in one gorgeous view, then flip between <strong>Work Mode</strong> and <strong>Personal Mode</strong> in one click whenever you clock out.
+              </p>
+              <div class="mini-widget">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <span class="tok-pill">💼 Work (9am–6pm)</span>
+                  <span class="tok-pill mint">🏡 Family &amp; Health</span>
+                  <span class="tok-pill pink">✈️ Weekend Trips</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 2: PRIVATE BUSY MIRRORING -->
+          <article class="card showcase-card reveal reveal-delay-1">
+            <div class="showcase-art-wrap">
+              <img src="./assets/privacy-mirror.jpg" alt="Personal dentist and coffee appointments automatically showing as Busy on work calendar" class="showcase-art" />
+              <span class="art-badge">🛡️ Private Busy Mirroring</span>
+            </div>
+            <div class="showcase-body">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h3>Hide personal details. Never get double-booked.</h3>
+                <button id="mirrorToggleBtn" class="switch-pill">🛡️ Mirroring ON</button>
+              </div>
+              <p>
+                When you book a dentist visit, therapy session, or school pickup on your personal calendar, Diurn automatically marks your work calendar as <strong>"Busy"</strong> — zero awkward titles shared.
+              </p>
+              <div class="mini-widget">
+                <div class="mirror-mini">
+                  <div class="demo-ev teal"><strong>🦷 Dentist Visit</strong><span>Personal · 6:30 PM</span></div>
+                  <div style="font-weight:800;color:#a5b4fc;text-align:center;">→</div>
+                  <div id="mirrorTargetCard">
+                    <div class="demo-ev mirror"><strong>🔒 Busy</strong><span>Work · Details Hidden</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 3: TRAVEL & BOOKINGS -->
+          <article class="card showcase-card reveal">
+            <div class="showcase-art-wrap">
+              <img src="./assets/travel-itinerary.jpg" alt="Flight boarding pass and hotel keycard automatically turning into calendar trip cards" class="showcase-art" />
+              <span class="art-badge">✈️ Effortless Trips</span>
+            </div>
+            <div class="showcase-body">
+              <h3>Flights, hotels &amp; dinners — organized in one paste</h3>
+              <p>
+                Copy your flight confirmation or hotel booking and paste it into Diurn. It turns into a neat trip card with confirmation number &amp; destination weather — <strong>without reading your email inbox</strong>.
+              </p>
+              <div class="mini-widget">
+                <div class="demo-ev pink">
+                  <strong>✈️ IndiGo Flight BLR → Goa · PNR: XK92PQ</strong>
+                  <span>Friday 7:30 AM · ☀️ 29° in Goa</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CARD 4: CALM FOCUS GUARDRAILS -->
+          <article class="card showcase-card reveal reveal-delay-1">
+            <div class="showcase-art-wrap">
+              <img src="./assets/calm-focus.jpg" alt="Glowing hourglass and calm pastel calendar blocks protecting focus time" class="showcase-art" />
+              <span class="art-badge">🎧 Focus Guardrails</span>
+            </div>
+            <div class="showcase-body">
+              <h3>Protect your quiet hours automatically</h3>
+              <p>
+                Set gentle rules like <em>"Max 3 hours of calls a day"</em> or <em>"No meetings after 4 PM Friday"</em>. Diurn nudges you softly when a day gets crowded and hides protected time when you share open slots.
+              </p>
+              <div class="mini-widget">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <span class="tok-pill mint">✓ 2h Focus Protected</span>
+                  <span class="tok-pill amber">☕ Lunch Guarded</span>
+                  <span class="tok-pill">🌅 Free Fridays 4pm+</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CONNECTS WITH EVERYTHING YOU ALREADY USE -->
+    <section>
+      <div class="container">
+        <div class="card ecosystem-card reveal">
+          <div class="section-kicker">Plug &amp; play</div>
+          <h2 class="section-title" style="max-width:680px;margin:0 auto 12px;">Works with the calendars &amp; video apps you already use.</h2>
+          <p style="color:var(--ink-2);max-width:580px;margin:0 auto;">
+            Sign in once and everything stays in sync automatically. Your passwords stay safely inside your computer's built-in lockbox.
+          </p>
+          <div class="provider-pills">
+            <span class="prov-pill">📅 Google Calendar</span>
+            <span class="prov-pill">📧 Outlook / Microsoft 365</span>
+            <span class="prov-pill">🍏 Apple iCloud</span>
+            <span class="prov-pill">🎥 Zoom</span>
+            <span class="prov-pill">📹 Google Meet</span>
+            <span class="prov-pill">💬 Microsoft Teams</span>
+            <span class="prov-pill">✅ Todoist &amp; Tasks</span>
+          </div>
+          <div style="font-size:13.5px;color:var(--mint);font-weight:600;">
+            ✨ Plus: Want AI help? Totally optional (off by default) — everything works 100% without AI.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FULL INVENTORY — EVERYTHING INCLUDED (SUPERCMD COMPACT GRID) -->
+    <section id="features">
+      <div class="container">
+        <div class="reveal">
+          <div class="section-kicker">Full inventory</div>
+          <h2 class="section-title">16 thoughtful touches. All included.</h2>
+          <p class="section-sub">
+            No confusing tiers, no locked features, no surprise upgrades. Every single feature below is included in your 15-day trial and $5/year plan.
+          </p>
+        </div>
+
+        <div class="inventory-grid">
+          <div class="inv-tile reveal"><span class="inv-icon">💬</span><strong>Plain-English Typing</strong><span>Type "Gym Mon &amp; Wed 7am" — done.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">🛡️</span><strong>Private Busy Mirroring</strong><span>Block work time without leaking titles.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">🚀</span><strong>60-Second Switch</strong><span>Import old calendars with zero duplicates.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">🎥</span><strong>1-Click Join Call</strong><span>Jump straight into Zoom, Meet &amp; Teams.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">⏱️</span><strong>Top Bar Countdown</strong><span>Always see how long until your next call.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">✅</span><strong>Drag-to-Schedule Tasks</strong><span>Drop to-dos straight onto free hours.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">✈️</span><strong>Flight &amp; Hotel Cards</strong><span>Paste a booking text for instant trips.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">🎧</span><strong>Focus Guardrails</strong><span>Daily call limits &amp; quiet Friday afternoons.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">🌍</span><strong>Timezone Helper</strong><span>Check New York, London &amp; India side-by-side.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">📩</span><strong>Share Free Times</strong><span>Copy clean open slots to paste in email.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">☀️</span><strong>Built-In Weather</strong><span>See rain or sun right inside your week.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">📝</span><strong>Event Notes</strong><span>Jot agendas &amp; takeaways right on events.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">↩️</span><strong>Instant Undo</strong><span>Deleted something by mistake? Bring it back.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">🎨</span><strong>4 Color Moods</strong><span>Dark or bright light mode, plus custom accents.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">🛫</span><strong>100% Offline Ready</strong><span>Full calendar works smoothly on airplanes.</span></div>
+          <div class="inv-tile reveal"><span class="inv-icon">💻</span><strong>Mac &amp; Windows</strong><span>Use one plan on both your Mac and PC.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SIDE BY SIDE COMPARISON -->
     <section id="compare">
       <div class="container">
         <div class="reveal">
-          <div class="section-kicker">Honest comparison</div>
-          <h2 class="section-title">Why people switch to Diurn.</h2>
+          <div class="section-kicker">Side by side</div>
+          <h2 class="section-title">Diurn vs the pricey calendars.</h2>
+          <p class="section-sub">The exact same luxury speed and thoughtful features — without the $57 to $180 annual bill.</p>
         </div>
 
         <div class="table-wrap reveal">
           <table>
             <thead>
               <tr>
-                <th>Capability</th>
+                <th>What matters daily</th>
                 <th class="hi">Diurn</th>
                 <th>Fantastical</th>
                 <th>Notion Calendar</th>
@@ -283,18 +386,26 @@
             </thead>
             <tbody>
               <tr>
-                <td>Price</td>
-                <td class="hi">Free Core · $5/yr Pro</td>
+                <td>Annual Price</td>
+                <td class="hi">$5/yr ($2.50 launch)</td>
                 <td>~$57/yr</td>
-                <td>Free (cloud)</td>
+                <td>Free (cloud only)</td>
                 <td>$180/yr</td>
-                <td>$50 + renewal</td>
+                <td>$50 + renewals</td>
               </tr>
               <tr>
-                <td>Works 100% Offline</td>
-                <td class="hi">✓ Encrypted on device</td>
+                <td>15-Day Free Trial</td>
+                <td class="hi">✓ Just your email</td>
+                <td>14 days</td>
+                <td>—</td>
+                <td>14 days</td>
+                <td>30 days</td>
+              </tr>
+              <tr>
+                <td>Works Offline on Flights</td>
+                <td class="hi">✓ 100% offline</td>
                 <td>Partial</td>
-                <td>✕ Weak offline</td>
+                <td>✕ Needs Wi-Fi</td>
                 <td>Partial</td>
                 <td>✓</td>
               </tr>
@@ -302,33 +413,33 @@
                 <td>Plain-English Quick-Add</td>
                 <td class="hi">✓ Instant (US/UK/IN)</td>
                 <td>✓ Great</td>
-                <td>✕ Minimal</td>
+                <td>✕ Basic</td>
                 <td>Basic</td>
                 <td>✓ Good</td>
               </tr>
               <tr>
-                <td>macOS + Windows Native App</td>
-                <td class="hi">✓ Lightweight Native</td>
-                <td>Windows lagging</td>
-                <td>Heavy web wrapper</td>
-                <td>Heavy web wrapper</td>
-                <td>✕ Apple only</td>
-              </tr>
-              <tr>
-                <td>Private Cross-Account Busy Mirroring</td>
-                <td class="hi">✓ Built-in &amp; Private</td>
-                <td>Paid tier</td>
+                <td>Private Busy Mirroring</td>
+                <td class="hi">✓ Included</td>
+                <td>Paid plan</td>
                 <td>Manual</td>
-                <td>Paid tier</td>
+                <td>Paid plan</td>
                 <td>✕</td>
               </tr>
               <tr>
-                <td>Zero Tracking &amp; Private Storage</td>
-                <td class="hi">✓ 100% Direct</td>
-                <td>✕ Cloud account</td>
-                <td>✕ Cloud account</td>
-                <td>✕ Cloud account</td>
-                <td>Partial</td>
+                <td>Flight &amp; Hotel Cards</td>
+                <td class="hi">✓ Paste &amp; go</td>
+                <td>✕</td>
+                <td>✕</td>
+                <td>✕</td>
+                <td>✕</td>
+              </tr>
+              <tr>
+                <td>Mac &amp; Windows Apps</td>
+                <td class="hi">✓ Both included</td>
+                <td>Windows lags</td>
+                <td>Heavy web app</td>
+                <td>Heavy web app</td>
+                <td>✕ Mac only</td>
               </tr>
             </tbody>
           </table>
@@ -336,92 +447,162 @@
       </div>
     </section>
 
-    <!-- DOWNLOAD HUB -->
-    <section id="download">
+    <!-- 8. COST COMPARISON — FOUR APPS IN ONE (SUPERCMD SIGNATURE SAVINGS BLOCK) -->
+    <section id="savings">
       <div class="container">
         <div class="reveal">
-          <div class="section-kicker">Get the Desktop App</div>
-          <h2 class="section-title">Download for macOS &amp; Windows.</h2>
+          <div class="section-kicker">Simple pricing</div>
+          <h2 class="section-title">Four pricey apps. One $5/year calendar.</h2>
           <p class="section-sub">
-            Real installable desktop apps for macOS and Windows. Free open-source core forever — optional $5/yr Pro pack supports ongoing updates.
+            Start with a 15-day free trial using your email. Love it? Lock in <strong>$2.50/year</strong> (50% off) while our first 100 launch spots last.
           </p>
         </div>
 
-        <div class="download-grid reveal">
-          <div id="dl-mac-arm" class="dl-card">
-            <span class="rec-tag">macOS · Apple Silicon</span>
-            <h3>macOS (M1 / M2 / M3 / M4)</h3>
-            <p style="font-size:13.5px;color:var(--ink-2);">Native macOS <code>.dmg</code> installer with Menu Bar next-meeting countdown and Apple Calendar sync.</p>
-            <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener" class="cta-btn cta-primary" style="justify-content:center;margin-top:auto;">
-              Download .dmg (Mac) →
-            </a>
-          </div>
+        <div class="table-wrap reveal">
+          <table>
+            <thead>
+              <tr>
+                <th>What you normally pay for</th>
+                <th>Separate apps</th>
+                <th class="hi">With Diurn</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Premium calendar with plain-English typing</td>
+                <td>Fantastical · $57/yr</td>
+                <td class="hi">✓ Included</td>
+              </tr>
+              <tr>
+                <td>Auto-block personal time on work calendar</td>
+                <td>Reclaim / Clockwise · $96/yr</td>
+                <td class="hi">✓ Included</td>
+              </tr>
+              <tr>
+                <td>Flight &amp; hotel trip organizer</td>
+                <td>TripIt Pro · $49/yr</td>
+                <td class="hi">✓ Included</td>
+              </tr>
+              <tr>
+                <td>Daily task time-blocking planner</td>
+                <td>Morgen / Sunsama · $180/yr</td>
+                <td class="hi">✓ Included</td>
+              </tr>
+              <tr class="total-row">
+                <td>Total every year</td>
+                <td><span style="text-decoration:line-through;opacity:0.75;">$382/year</span></td>
+                <td class="hi">
+                  <span style="text-decoration:line-through;opacity:0.65;margin-right:6px;">$5/yr</span>
+                  <span style="color:var(--mint);">$2.50/yr</span>
+                  <span style="font-size:12px;font-weight:600;display:block;color:var(--ink-2);">First 100 users (50% off) · 15-day free trial</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-          <div id="dl-win" class="dl-card">
-            <span class="rec-tag" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);">Windows 11 / 10</span>
-            <h3>Windows (64-bit &amp; ARM)</h3>
-            <p style="font-size:13.5px;color:var(--ink-2);">Native Windows <code>.exe</code> installer with System Tray countdown and instant offline search.</p>
-            <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener" class="cta-btn cta-primary" style="justify-content:center;margin-top:auto;">
-              Download .exe Installer →
-            </a>
-          </div>
-
-          <div class="dl-card">
-            <span class="rec-tag" style="background:linear-gradient(135deg,#10b981,#0d9488);">Intel Mac &amp; Open Source</span>
-            <h3>Intel Mac / Open Source</h3>
-            <p style="font-size:13.5px;color:var(--ink-2);">Download for Intel Macs or inspect the entire open-source codebase yourself on GitHub.</p>
-            <a href="https://github.com/jokarsv1/diurn" target="_blank" rel="noopener" class="cta-btn cta-ghost" style="justify-content:center;margin-top:auto;">
-              View GitHub Repo →
-            </a>
-          </div>
+    <!-- 9. THREE PILLARS — BUILT FOR REAL PEOPLE (SUPERCMD 01/02/03 SECTION) -->
+    <section>
+      <div class="container">
+        <div class="reveal">
+          <div class="section-kicker">Why switch?</div>
+          <h2 class="section-title">Built for calm days, not complicated settings.</h2>
         </div>
 
-        <div class="reveal">
-          <div class="cli-tabs">
-            <button class="cli-tab active" data-cli="brew">Homebrew (macOS)</button>
-            <button class="cli-tab" data-cli="winget">Winget (Windows)</button>
-            <button class="cli-tab" data-cli="source">Build from Source</button>
+        <div class="pillars-grid">
+          <div class="card pillar-card reveal">
+            <span class="pillar-num">01</span>
+            <h3>Private by heart</h3>
+            <p>Your schedule lives safely on your own computer. We never read your meetings, sell your data, or ask for access to your personal email inbox.</p>
           </div>
-          <div class="code-bar">
-            <code id="cliCmdText">brew install --cask diurn</code>
-            <button id="cliCopyBtn" class="cta-btn cta-ghost cta-sm">Copy</button>
+          <div class="card pillar-card reveal reveal-delay-1">
+            <span class="pillar-num">02</span>
+            <h3>Switch in 60 seconds</h3>
+            <p>Connect Google, Outlook, or iCloud — or drop a file from Fantastical or Apple Calendar. Duplicates are skipped automatically and you can keep your old shortcuts.</p>
+          </div>
+          <div class="card pillar-card reveal reveal-delay-2">
+            <span class="pillar-num">03</span>
+            <h3>Fair price, forever simple</h3>
+            <p>Try everything free for 15 days with just your email. Keep it for $5/year — or grab 50% off ($2.50/year) as one of our first 100 users via Polar checkout.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FAQ -->
+    <!-- 10. FAQ (NUMBERED 01..06 LIKE SUPERCMD) -->
     <section id="faq">
       <div class="container">
-        <div class="reveal">
+        <div class="reveal" style="text-align:center;">
           <div class="section-kicker">Questions</div>
-          <h2 class="section-title">Zero fluff. Straight answers.</h2>
+          <h2 class="section-title" style="margin-bottom:32px;">Straight, simple answers.</h2>
         </div>
 
         <div class="faq-list reveal">
           <div class="faq-item open">
-            <button class="faq-q"><span>How does Diurn sync without storing my data on Diurn servers?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q"><span><span class="faq-num">01</span>How does the 15-day free trial work?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              Diurn connects directly from your Mac or Windows PC to Google Calendar, Outlook / Microsoft 365, and Apple iCloud. Your login credentials stay locked in your computer's built-in password vault — no middleman server ever sees or stores your events.
+              Download Diurn for Mac or Windows and enter your email ID to unlock all features free for 15 full days. After 15 days, simply upgrade for $5/year (or $2.50/year with the first-100 launch discount) to keep going seamlessly.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span>Does plain-English scheduling require an AI subscription?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q"><span><span class="faq-num">02</span>How do I claim the 50% off launch offer for the first 100 users?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              Never. Diurn's built-in offline engine understands dates, times, recurring events, and US/UK/Indian English idioms in under a millisecond with zero AI required. Optional AI is turned off by default.
+              Click <strong>Buy now</strong> on this page or inside the app and code <strong>FIRST100</strong> is applied automatically at checkout — bringing your annual plan down from $5/year to just $2.50/year for the first 100 people who sign up.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span>What happens if I edit the same event offline on my Mac and Windows PC?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q"><span><span class="faq-num">03</span>How do payments work? Is checkout safe?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              Different edits (like changing the location on Mac and the title on Windows) merge automatically. If you edited the exact same field on both devices, Diurn shows both side-by-side so you choose which version wins — zero lost events.
+              All payments, cards, Apple Pay, receipts, and global taxes are handled securely by <strong>Polar.sh</strong>. Right after checkout, you receive a personal license key by email — paste it into Diurn and you are unlocked on both Mac and Windows.
             </div>
           </div>
           <div class="faq-item">
-            <button class="faq-q"><span>Why is Diurn only $5/year when competitors charge $57–$180/year?</span><span class="faq-plus">+</span></button>
+            <button class="faq-q"><span><span class="faq-num">04</span>Does Diurn work on both Mac and Windows?</span><span class="faq-plus">+</span></button>
             <div class="faq-a">
-              Because Diurn runs on your computer instead of expensive cloud servers, our hosting cost per user is literally $0. The core calendar is free and open source forever, and our optional $5/year Pro pack funds ongoing updates and Mac/Windows code signing.
+              Yes! One single $5/year plan (or $2.50/year launch offer) covers both your Mac (Apple Silicon &amp; Intel) and Windows 10/11 PC.
             </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q"><span><span class="faq-num">05</span>Will I lose any events when switching from Google, Apple, or Fantastical?</span><span class="faq-plus">+</span></button>
+            <div class="faq-a">
+              Never. Diurn connects directly to your existing Google, Outlook, and iCloud calendars, so every past and future event appears immediately. You can also export a full backup file anytime with one click.
+            </div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q"><span><span class="faq-num">06</span>Can you see my calendar events or emails?</span><span class="faq-plus">+</span></button>
+            <div class="faq-a">
+              No. Diurn talks straight from your Mac or Windows computer to your calendar provider. There is no middleman server storing your meetings, and travel card creation works purely from text you choose to paste.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FINAL CALL-TO-ACTION BANNER (SUPERCMD "READY WHEN YOU ARE" FINALE) -->
+    <section>
+      <div class="container">
+        <div class="card final-cta reveal">
+          <div class="launch-pill" style="margin-bottom:18px;">
+            <span class="live-dot"></span>
+            <span>First 100 users get 50% off · Code FIRST100</span>
+          </div>
+          <h2>Ready for a calmer week?</h2>
+          <p style="color:var(--ink-2);max-width:560px;margin:0 auto 26px;font-size:17px;">
+            Start your 15-day free trial with your email, or lock in 50% off right now — $2.50/year for Mac &amp; Windows.
+          </p>
+          <div class="hero-ctas" style="margin-bottom:14px;">
+            <button class="cta-btn cta-primary js-open-buy">
+              <span>Buy now · $2.50/yr</span>
+              <span class="strike-price">$5/yr</span>
+            </button>
+            <button class="cta-btn cta-ghost js-open-trial">
+              Start 15-day free trial →
+            </button>
+          </div>
+          <div style="font-size:13px;color:var(--ink-2);">
+            15-day free trial · Secure checkout by Polar.sh · Cancel anytime
           </div>
         </div>
       </div>
@@ -430,16 +611,95 @@
     <footer>
       <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;">
         <div style="display:flex;align-items:center;gap:10px;">
-          <span class="logo-mark" style="width:24px;height:24px;font-size:12px;">D</span>
-          <strong>Diurn</strong> · Fast, Private Desktop Calendar · Free Core &amp; $5/yr Pro
+          <span class="logo-mark" style="width:26px;height:26px;font-size:13px;">D</span>
+          <strong>Diurn</strong> · Built for calmer weeks on Mac &amp; Windows
         </div>
-        <div style="display:flex;gap:18px;">
-          <a href="https://github.com/jokarsv1/diurn" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener">Releases</a>
-          <a href="https://github.com/jokarsv1/diurn/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+        <div style="display:flex;gap:20px;flex-wrap:wrap;">
+          <a href="#see-it-work">See it work</a>
+          <a href="#features">Features</a>
+          <a href="#compare">Compare</a>
+          <a href="#savings">Pricing</a>
+          <a href="#faq">FAQ</a>
         </div>
       </div>
     </footer>
+
+    <!-- INTERACTIVE 15-DAY EMAIL TRIAL MODAL -->
+    <div id="trialModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Start your 15-day free trial">
+      <div class="modal-box">
+        <div class="modal-head">
+          <strong style="font-family:var(--font-display);font-size:20px;">✨ Start your 15-day free trial</strong>
+          <button class="cta-btn cta-ghost cta-sm js-close-modal" aria-label="Close">✕</button>
+        </div>
+        <p style="font-size:14px;color:var(--ink-2);">
+          Enter your email ID to link your 15-day free trial. No credit card needed today — just download and enjoy every feature.
+        </p>
+        <form id="trialForm">
+          <input
+            id="trialEmailInput"
+            class="modal-input"
+            type="email"
+            required
+            placeholder="you@example.com"
+            aria-label="Your email address"
+          />
+          <button type="submit" class="cta-btn cta-primary" style="width:100%;">
+            Unlock 15-Day Free Trial →
+          </button>
+        </form>
+        <div id="trialSuccess" style="display:none;margin-top:14px;">
+          <div class="price-breakdown" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.4);">
+            <strong style="color:var(--mint);">🎉 15-day trial activated!</strong>
+            <span id="trialEmailEcho" style="font-size:13px;color:var(--ink-2);"></span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+            <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener" class="cta-btn cta-primary cta-sm">🍏 Download for Mac</a>
+            <a href="https://github.com/jokarsv1/diurn/releases" target="_blank" rel="noopener" class="cta-btn cta-ghost cta-sm">🪟 Download for Windows</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INTERACTIVE POLAR.SH CHECKOUT MODAL -->
+    <div id="buyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Buy Diurn with 50% off launch offer">
+      <div class="modal-box">
+        <div class="modal-head">
+          <strong style="font-family:var(--font-display);font-size:20px;">🎉 Lock in 50% Off Launch Price</strong>
+          <button class="cta-btn cta-ghost cta-sm js-close-modal" aria-label="Close">✕</button>
+        </div>
+        <p style="font-size:14px;color:var(--ink-2);">
+          You're one of our first 100 users! Checkout is powered securely by <strong>Polar.sh</strong> and includes a <strong>15-day free trial</strong> before your first charge.
+        </p>
+        <div class="price-breakdown">
+          <div class="price-line"><span>Diurn Annual (Mac + Windows)</span><span>$5.00/yr</span></div>
+          <div class="price-line" style="color:var(--mint);"><span>First 100 Users Discount (<code>FIRST100</code>)</span><span>-50% (-$2.50)</span></div>
+          <div class="price-line" style="border-top:1px solid var(--border);padding-top:8px;margin-top:4px;font-weight:800;font-size:16px;">
+            <span>Total after 15-day free trial</span>
+            <span style="color:var(--mint);">$2.50/year</span>
+          </div>
+        </div>
+        <input
+          id="buyEmailInput"
+          class="modal-input"
+          type="email"
+          placeholder="Your email (prefills Polar checkout)"
+          aria-label="Email for checkout"
+        />
+        <a
+          id="polarCheckoutLink"
+          href="https://polar.sh/checkout/?discount_code=FIRST100"
+          target="_blank"
+          rel="noopener"
+          class="cta-btn cta-primary"
+          style="width:100%;"
+        >
+          Continue to Polar.sh Checkout ($2.50/yr) →
+        </a>
+        <div style="font-size:12px;color:var(--ink-3);text-align:center;margin-top:10px;">
+          Instant license key sent to your email · Works on Mac &amp; Windows · Cancel anytime
+        </div>
+      </div>
+    </div>
 
     <script src="./app.js"></script>
   </body>
