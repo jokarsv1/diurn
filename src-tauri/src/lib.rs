@@ -307,6 +307,85 @@ fn get_preference(state: State<'_, AppState>, key: String) -> Result<Option<Stri
     store.get_preference(&key).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn preview_ics_import(
+    state: State<'_, AppState>,
+    target_calendar_id: String,
+    ics_payload: String,
+) -> Result<diurn_core::migration::ImportPreview, String> {
+    let store = state.store.lock().map_err(|e| e.to_string())?;
+    diurn_core::migration::preview_ics_import(&store, &target_calendar_id, &ics_payload)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn commit_ics_import(
+    state: State<'_, AppState>,
+    target_calendar_id: String,
+    account_id: Option<String>,
+    ics_payload: String,
+) -> Result<diurn_core::migration::ImportCommitResult, String> {
+    let store = state.store.lock().map_err(|e| e.to_string())?;
+    diurn_core::migration::commit_ics_import(
+        &store,
+        &target_calendar_id,
+        account_id.as_deref(),
+        &ics_payload,
+    )
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn undo_import_batch(
+    state: State<'_, AppState>,
+    imported_event_ids: Vec<String>,
+    account_id: Option<String>,
+) -> Result<usize, String> {
+    let store = state.store.lock().map_err(|e| e.to_string())?;
+    diurn_core::migration::undo_import_batch(&store, &imported_event_ids, account_id.as_deref())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn export_all_events_ics(state: State<'_, AppState>) -> Result<String, String> {
+    let store = state.store.lock().map_err(|e| e.to_string())?;
+    diurn_core::migration::export_all_events_ics(&store).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn parse_booking_confirmation(
+    raw_text: String,
+    reference_rfc3339: String,
+    user_timezone: String,
+) -> Option<diurn_core::travel::ParsedBooking> {
+    let opts = ParseOptions {
+        reference_rfc3339,
+        user_timezone,
+        day_first: true,
+        default_duration_minutes: 60,
+        dismissed_ranges: vec![],
+    };
+    diurn_core::travel::parse_booking_confirmation(&raw_text, &opts)
+}
+
+#[tauri::command]
+fn evaluate_day_guardrails(
+    state: State<'_, AppState>,
+    date: String,
+    start_ms: i64,
+    end_ms: i64,
+    user_tz: String,
+    config: diurn_core::guardrails::GuardrailConfig,
+) -> Result<diurn_core::guardrails::DayGuardrailReport, String> {
+    let store = state.store.lock().map_err(|e| e.to_string())?;
+    let events = store
+        .query_events_in_window(start_ms, end_ms, None)
+        .map_err(|e| e.to_string())?;
+    Ok(diurn_core::guardrails::evaluate_day_guardrails(
+        &date, &events, &user_tz, &config,
+    ))
+}
+
 fn ensure_default_local_workspace(store: &CalendarStore) {
     if let Ok(accounts) = store.list_accounts() {
         if accounts.is_empty() {
@@ -435,6 +514,12 @@ pub fn run() {
             upsert_task,
             set_preference,
             get_preference,
+            preview_ics_import,
+            commit_ics_import,
+            undo_import_batch,
+            export_all_events_ics,
+            parse_booking_confirmation,
+            evaluate_day_guardrails,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Diurn Tauri application");

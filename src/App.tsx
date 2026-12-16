@@ -1,9 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConflictModal } from './components/ConflictModal';
+import { ImportSwitchModal } from './components/ImportSwitchModal';
 import { OnboardingWizard } from './components/OnboardingWizard';
 import { SettingsModal } from './components/SettingsModal';
 import { ShortcutsModal } from './components/ShortcutsModal';
 import { invokeTauri, parseNlpLocal } from './lib/ipc';
+import {
+  checkProposeSlotGuardrailLocal,
+  evaluateGuardrailsLocal,
+  parseBookingConfirmationLocal,
+} from './lib/migration';
 import { formatShortcut } from './lib/shortcuts';
 import type {
   AccentVibe,
@@ -12,7 +18,10 @@ import type {
   CalendarInfo,
   CalendarSetInfo,
   DensityMode,
+  GuardrailConfig,
+  ImportPreviewSummary,
   ProviderConnection,
+  ShortcutPreset,
   SyncConflictItem,
   SyncStatus,
   TaskRecord,
@@ -133,6 +142,16 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [paletteQuery, setPaletteQuery] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<'accounts' | 'mirroring' | 'guardrails' | 'ai' | 'vibe'>('accounts');
+  const [importOpen, setImportOpen] = useState(false);
+  const [shortcutPreset, setShortcutPreset] = useState<ShortcutPreset>('diurn');
+  const [guardrails, setGuardrails] = useState<GuardrailConfig>({
+    enabled: true,
+    maxMeetingHours: 3.5,
+    minDeepWorkHours: 2.0,
+    fridayCutoffHour: 16,
+  });
+  const [undoImportIds, setUndoImportIds] = useState<{ eventIds: string[]; taskIds: string[] } | null>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [conflictModalOpen, setConflictModalOpen] = useState(false);
   const [conflicts, setConflicts] = useState<SyncConflictItem[]>([]);
@@ -186,10 +205,15 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
     };
   }, []);
 
-  const parsedPreview = useMemo(() => {
+  const parsedBooking = useMemo(() => {
     if (!nlpText.trim()) return null;
+    return parseBookingConfirmationLocal(nlpText);
+  }, [nlpText]);
+
+  const parsedPreview = useMemo(() => {
+    if (!nlpText.trim() || parsedBooking) return null;
     return parseNlpLocal(nlpText, dismissedTokens);
-  }, [nlpText, dismissedTokens]);
+  }, [nlpText, dismissedTokens, parsedBooking]);
 
   const activeSet = useMemo(
     () => INITIAL_SETS.find((s) => s.id === activeSetId) ?? INITIAL_SETS[0]!,
@@ -214,13 +238,15 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       .filter((e) => e.calendarId !== 'focus')
       .reduce((acc, e) => acc + e.durationHours, 0);
     const total = Math.max(0.5, focusHours + callHours);
+    const evalRes = evaluateGuardrailsLocal(1, todayEvs, guardrails);
     return {
       focusHours,
       callHours,
       focusPct: Math.round((focusHours / total) * 100),
       callPct: Math.round((callHours / total) * 100),
+      guardrail: evalRes,
     };
-  }, [visibleEvents]);
+  }, [visibleEvents, guardrails]);
 
   const selectedEvent = useMemo(
     () => events.find((e) => e.id === selectedEventId) ?? events[0] ?? null,
@@ -229,6 +255,31 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
 
   const commitPhrase = (raw: string, dismissed: string[] = []) => {
     if (!raw.trim()) return;
+    // High-Impact #2: Auto-detect flight / hotel / train / restaurant confirmations offline (zero Gmail API)
+    const booking = parseBookingConfirmationLocal(raw);
+    if (booking) {
+      const ev: CalendarEvent = {
+        id: `trip-${Date.now()}`,
+        calendarId: 'personal',
+        emoji: booking.emoji,
+        title: booking.title,
+        dayOffset: booking.dayOffset,
+        startHour: booking.startHour,
+        durationHours: booking.durationHours,
+        timezone: 'Asia/Kolkata',
+        isAllDay: false,
+        location: booking.location,
+        notes: booking.notes,
+      };
+      setEvents((prev) => [...prev, ev]);
+      setSelectedEventId(ev.id);
+      setRightTab('inspector');
+      showToast(
+        `${booking.emoji} Itinerary added offline: "${booking.title}"${booking.confirmationCode ? ` (PNR ${booking.confirmationCode})` : ''}`
+      );
+      return;
+    }
+
     const parsed = parseNlpLocal(raw, dismissed);
     if (parsed.isTask) {
       const newTask: TaskRecord = {
@@ -427,6 +478,7 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       if (e.key === 'Escape') {
         setPaletteOpen(false);
         setSettingsOpen(false);
+        setImportOpen(false);
         setShortcutsOpen(false);
         setConflictModalOpen(false);
         setMenuBarOpen(false);
@@ -440,19 +492,19 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       if (e.key === '?') {
         e.preventDefault();
         setShortcutsOpen((v) => !v);
-      } else if (k === 'n') {
+      } else if (k === 'n' || (shortcutPreset === 'google_notion' && k === 'c')) {
         e.preventDefault();
         nlpRef.current?.focus();
-      } else if (k === 'd') setView('day');
-      else if (k === 'w') setView('week');
-      else if (k === 'm') setView('month');
-      else if (k === 'a') setView('agenda');
+      } else if (k === 'd' || (shortcutPreset === 'google_notion' && k === '1')) setView('day');
+      else if (k === 'w' || (shortcutPreset === 'google_notion' && k === '2')) setView('week');
+      else if (k === 'm' || (shortcutPreset === 'google_notion' && k === '3')) setView('month');
+      else if (k === 'a' || (shortcutPreset === 'google_notion' && k === '4')) setView('agenda');
       else if (k === 't') showToast('Jumped to Today — Tue, Dec 15, 2026');
       else if (k === 'p') setProposeMode((v) => !v);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [shortcutPreset]);
 
   const paletteMatches = useMemo(() => {
     const q = paletteQuery.trim().toLowerCase();
@@ -625,6 +677,19 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                 <span>🧠 Deep Work: {todayStats.focusHours}h</span>
                 <span>📞 Meetings: {todayStats.callHours}h</span>
               </div>
+              {guardrails.enabled && (
+                <button
+                  className={`guardrail-pill ${todayStats.guardrail.status === 'breach' ? 'breach' : todayStats.guardrail.status === 'warning' ? 'warn' : ''}`}
+                  onClick={() => {
+                    setSettingsTab('guardrails');
+                    setSettingsOpen(true);
+                  }}
+                >
+                  {todayStats.guardrail.status === 'ok'
+                    ? '🛡️ Guardrails OK'
+                    : `⚠️ ${todayStats.guardrail.messages[0]}`}
+                </button>
+              )}
             </div>
 
             {/* MINI MONTH */}
@@ -697,13 +762,20 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
               ))}
             </div>
 
-            <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ marginTop: 'auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
               <button
                 className="btn btn-outline"
-                style={{ justifyContent: 'center' }}
+                style={{ justifyContent: 'center', fontSize: 11.5, padding: '0 6px' }}
+                onClick={() => setImportOpen(true)}
+              >
+                📥 Import
+              </button>
+              <button
+                className="btn btn-outline"
+                style={{ justifyContent: 'center', fontSize: 11.5, padding: '0 6px' }}
                 onClick={() => setOnboardingOpen(true)}
               >
-                ✨ Setup Wizard
+                ✨ Setup
               </button>
             </div>
           </aside>
@@ -730,15 +802,30 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                     commitNlp();
                   }
                 }}
-                placeholder='Type like you text: "Sync with Priya Thu 3pm-4pm on Zoom /Work remind 10m" or "todo: send deck Fri"'
+                placeholder='Type like you text ("Sync Thu 3pm on Zoom /Work") or paste a flight/hotel confirmation...'
               />
               {nlpText.trim() && (
                 <button className="btn btn-primary" onClick={commitNlp}>
                   Add <kbd style={{ background: 'rgba(255,255,255,0.2)', color: '#fff', border: 'none' }}>↵</kbd>
                 </button>
               )}
-              <kbd>N</kbd>
+              <kbd>{shortcutPreset === 'google_notion' ? 'C' : 'N'}</kbd>
             </div>
+
+            {parsedBooking && (
+              <div className="nlp-chips" aria-live="polite">
+                <span className="chip teal">
+                  {parsedBooking.emoji} Itinerary: {parsedBooking.title}
+                </span>
+                {parsedBooking.confirmationCode && (
+                  <span className="chip plum">PNR: {parsedBooking.confirmationCode}</span>
+                )}
+                {parsedBooking.location && (
+                  <span className="chip amber">📍 {parsedBooking.location}</span>
+                )}
+                <span className="chip rose">Parsed offline · zero Gmail API</span>
+              </div>
+            )}
 
             {parsedPreview && (
               <div className="nlp-chips" aria-live="polite">
@@ -841,8 +928,16 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
                             }}
                             onClick={() => {
                               if (proposeMode) {
+                                const already = proposedSlots.some((p) => p.day === dayIdx && p.hour === h);
+                                if (!already) {
+                                  const shield = checkProposeSlotGuardrailLocal(dayIdx, h, dayEvs, guardrails);
+                                  if (shield) {
+                                    showToast(`🛡️ ${shield}`);
+                                    return;
+                                  }
+                                }
                                 setProposedSlots((prev) =>
-                                  prev.some((p) => p.day === dayIdx && p.hour === h)
+                                  already
                                     ? prev.filter((p) => !(p.day === dayIdx && p.hour === h))
                                     : [...prev, { day: dayIdx, hour: h }]
                                 );
@@ -1382,6 +1477,16 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
               <button
                 className="pal-item"
                 onClick={() => {
+                  setImportOpen(true);
+                  setPaletteOpen(false);
+                }}
+              >
+                <span>📥 Switch &amp; Import (Fantastical / Google / Apple / Todoist)</span>
+                <kbd>ICS</kbd>
+              </button>
+              <button
+                className="pal-item"
+                onClick={() => {
                   setShortcutsOpen(true);
                   setPaletteOpen(false);
                 }}
@@ -1392,11 +1497,12 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
               <button
                 className="pal-item"
                 onClick={() => {
+                  setSettingsTab('accounts');
                   setSettingsOpen(true);
                   setPaletteOpen(false);
                 }}
               >
-                <span>Open Settings (Providers, Mirroring, BYO-AI, Vibe)</span>
+                <span>Open Settings (Providers, Mirroring, Guardrails, BYO-AI)</span>
                 <kbd>{formatShortcut('Mod+,')}</kbd>
               </button>
             </div>
@@ -1407,9 +1513,12 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
       {/* TABBED SETTINGS MODAL */}
       {settingsOpen && (
         <SettingsModal
+          initialTab={settingsTab}
           providers={providers}
           mirroringEnabled={mirroringEnabled}
           lastMirroredLabel={syncStatus.lastMirroredLabel}
+          guardrails={guardrails}
+          shortcutPreset={shortcutPreset}
           aiConfig={aiConfig}
           theme={theme}
           vibe={vibe}
@@ -1436,6 +1545,28 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             setSyncStatus((s) => ({ ...s, lastMirroredLabel: 'Mirrored just now' }));
             showToast('Busy Mirroring complete — 0 private titles leaked');
           }}
+          onUpdateGuardrails={(next) => {
+            setGuardrails(next);
+            showToast(
+              next.enabled
+                ? `Guardrails updated (Max ${next.maxMeetingHours}h calls · ${next.minDeepWorkHours}h focus)`
+                : 'Focus Guardrails paused'
+            );
+          }}
+          onSelectShortcutPreset={(p) => {
+            setShortcutPreset(p);
+            showToast(
+              p === 'google_notion'
+                ? 'Keymap: Google / Notion (C to create, 1-4 views)'
+                : p === 'fantastical_apple'
+                ? 'Keymap: Fantastical / Apple'
+                : 'Keymap: Diurn Native'
+            );
+          }}
+          onOpenImportSwitch={() => {
+            setSettingsOpen(false);
+            setImportOpen(true);
+          }}
           onUpdateAiConfig={(next) => {
             setAiConfig(next);
             showToast(
@@ -1457,6 +1588,51 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
         />
       )}
 
+      {/* ZERO-FRICTION IMPORT & SWITCH MODAL */}
+      {importOpen && (
+        <ImportSwitchModal
+          existingEvents={events}
+          existingTasks={tasks}
+          shortcutPreset={shortcutPreset}
+          onSelectShortcutPreset={(p) => {
+            setShortcutPreset(p);
+            showToast(`Activated ${p === 'google_notion' ? 'Google/Notion' : p === 'fantastical_apple' ? 'Fantastical/Apple' : 'Diurn'} shortcuts`);
+          }}
+          onCommitImport={(summary: ImportPreviewSummary) => {
+            if (summary.newEvents.length > 0) {
+              setEvents((prev) => [...prev, ...summary.newEvents]);
+            }
+            if (summary.newTasks.length > 0) {
+              setTasks((prev) => [...summary.newTasks, ...prev]);
+              setRightTab('tasks');
+            }
+            setUndoImportIds({
+              eventIds: summary.newEvents.map((e) => e.id),
+              taskIds: summary.newTasks.map((t) => t.id),
+            });
+            const count = summary.newEvents.length + summary.newTasks.length;
+            showToast(
+              `Imported ${count} item(s) from ${summary.sourceLabel} (${summary.duplicatesSkipped} duplicate(s) skipped)`
+            );
+          }}
+          onExportBackup={(icsContent) => {
+            try {
+              const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'diurn-backup.ics';
+              a.click();
+              URL.revokeObjectURL(url);
+            } catch {
+              navigator.clipboard?.writeText(icsContent).catch(() => {});
+            }
+            showToast('Exported portable RFC 5545 diurn-backup.ics (zero lock-in)');
+          }}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
+
       {/* SHORTCUTS CHEAT SHEET (?) */}
       {shortcutsOpen && <ShortcutsModal onClose={() => setShortcutsOpen(false)} />}
 
@@ -1474,10 +1650,15 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
         <OnboardingWizard
           theme={theme}
           vibe={vibe}
+          shortcutPreset={shortcutPreset}
           providers={providers}
           mirroringEnabled={mirroringEnabled}
           onChangeTheme={setTheme}
           onChangeVibe={setVibe}
+          onSelectShortcutPreset={(p) => {
+            setShortcutPreset(p);
+            showToast(`Keymap set to ${p === 'google_notion' ? 'Google/Notion' : p === 'fantastical_apple' ? 'Fantastical/Apple' : 'Diurn'}`);
+          }}
           onToggleProvider={(id) =>
             setProviders((prev) =>
               prev.map((p) => (p.id === id ? { ...p, connected: !p.connected } : p))
@@ -1490,12 +1671,16 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
             showToast('Saved BYO Google OAuth Client ID');
           }}
           onToggleMirroring={setMirroringEnabled}
+          onOpenImportSwitch={() => {
+            setOnboardingOpen(false);
+            setImportOpen(true);
+          }}
           onCreateFirstEvent={(phrase) => commitPhrase(phrase)}
           onComplete={completeOnboarding}
         />
       )}
 
-      {/* TOAST WITH UNDO SUPPORT */}
+      {/* TOAST WITH UNDO SUPPORT (DELETE OR IMPORT BATCH) */}
       {toastMsg && (
         <div className="toast" role="status" aria-live="polite">
           <span>{toastMsg}</span>
@@ -1510,6 +1695,21 @@ export default function App({ initialOnboardingOpen }: AppProps = {}) {
               }}
             >
               Undo
+            </button>
+          )}
+          {!deletedUndo && undoImportIds && (
+            <button
+              className="toast-undo"
+              onClick={() => {
+                const evSet = new Set(undoImportIds.eventIds);
+                const taskSet = new Set(undoImportIds.taskIds);
+                setEvents((prev) => prev.filter((e) => !evSet.has(e.id)));
+                setTasks((prev) => prev.filter((t) => !taskSet.has(t.id)));
+                setUndoImportIds(null);
+                setToastMsg('Reverted import batch cleanly');
+              }}
+            >
+              Undo Import
             </button>
           )}
         </div>

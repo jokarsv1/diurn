@@ -4,15 +4,20 @@ import type {
   AiConfigState,
   AiProviderChoice,
   DensityMode,
+  GuardrailConfig,
   ProviderConnection,
+  ShortcutPreset,
   ThemeMode,
   WeekSpan,
 } from '../lib/types';
 
 interface SettingsModalProps {
+  initialTab?: 'accounts' | 'mirroring' | 'guardrails' | 'ai' | 'vibe';
   providers: ProviderConnection[];
   mirroringEnabled: boolean;
   lastMirroredLabel: string;
+  guardrails: GuardrailConfig;
+  shortcutPreset: ShortcutPreset;
   aiConfig: AiConfigState;
   theme: ThemeMode;
   vibe: AccentVibe;
@@ -22,6 +27,9 @@ interface SettingsModalProps {
   onSaveByoClientId: (id: ProviderConnection['id'], clientId: string) => void;
   onToggleMirroring: (enabled: boolean) => void;
   onRunMirrorNow: () => void;
+  onUpdateGuardrails: (next: GuardrailConfig) => void;
+  onSelectShortcutPreset: (p: ShortcutPreset) => void;
+  onOpenImportSwitch: () => void;
   onUpdateAiConfig: (next: AiConfigState) => void;
   onChangeTheme: (t: ThemeMode) => void;
   onChangeVibe: (v: AccentVibe) => void;
@@ -43,9 +51,12 @@ const AI_OPTIONS: Array<{ id: AiProviderChoice; label: string; endpoint: string;
 ];
 
 export function SettingsModal({
+  initialTab = 'accounts',
   providers,
   mirroringEnabled,
   lastMirroredLabel,
+  guardrails,
+  shortcutPreset,
   aiConfig,
   theme,
   vibe,
@@ -55,6 +66,9 @@ export function SettingsModal({
   onSaveByoClientId,
   onToggleMirroring,
   onRunMirrorNow,
+  onUpdateGuardrails,
+  onSelectShortcutPreset,
+  onOpenImportSwitch,
   onUpdateAiConfig,
   onChangeTheme,
   onChangeVibe,
@@ -64,7 +78,7 @@ export function SettingsModal({
   onReplayOnboarding,
   onClose,
 }: SettingsModalProps) {
-  const [tab, setTab] = useState<'accounts' | 'mirroring' | 'ai' | 'vibe'>('accounts');
+  const [tab, setTab] = useState<'accounts' | 'mirroring' | 'guardrails' | 'ai' | 'vibe'>(initialTab);
   const [byoClientDraft, setByoClientDraft] = useState(
     providers.find((p) => p.id === 'google')?.byoClientId ?? ''
   );
@@ -106,6 +120,9 @@ export function SettingsModal({
             </button>
             <button role="tab" aria-selected={tab === 'mirroring'} className={tab === 'mirroring' ? 'active' : ''} onClick={() => setTab('mirroring')}>
               Busy Mirroring
+            </button>
+            <button role="tab" aria-selected={tab === 'guardrails'} className={tab === 'guardrails' ? 'active' : ''} onClick={() => setTab('guardrails')}>
+              Guardrails
             </button>
             <button role="tab" aria-selected={tab === 'ai'} className={tab === 'ai' ? 'active' : ''} onClick={() => setTab('ai')}>
               BYO-AI
@@ -162,6 +179,18 @@ export function SettingsModal({
 
               <div className="provider-card">
                 <div>
+                  <div style={{ fontWeight: 700, fontSize: 12.5 }}>📥 Switch from Fantastical / Google / Apple / Todoist</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
+                    Dry-run .ics / .csv importer with automatic deduplication, keymap matcher &amp; portable .ics export
+                  </div>
+                </div>
+                <button className="btn btn-primary" onClick={onOpenImportSwitch}>
+                  Import &amp; Switch
+                </button>
+              </div>
+
+              <div className="provider-card">
+                <div>
                   <div style={{ fontWeight: 700, fontSize: 12.5 }}>Sync Conflict QA Drill</div>
                   <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
                     Test 2-device concurrent offline conflict resolution UI
@@ -170,6 +199,83 @@ export function SettingsModal({
                 <button className="btn btn-outline" onClick={onSimulateConflict}>
                   Simulate Conflict
                 </button>
+              </div>
+            </>
+          )}
+
+          {tab === 'guardrails' && (
+            <>
+              <div className="section-label">Local-First Focus &amp; Workload Protection</div>
+              <label className="provider-card connected" style={{ cursor: 'pointer' }}>
+                <div>
+                  <div style={{ fontWeight: 700 }}>🛡️ Enable Focus &amp; Meeting Guardrails</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>
+                    Highlights overload inside Today&apos;s Energy and shields protected slots in Propose Times.
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={guardrails.enabled}
+                  onChange={(e) => onUpdateGuardrails({ ...guardrails, enabled: e.target.checked })}
+                />
+              </label>
+
+              <div className="provider-card">
+                <div>
+                  <div style={{ fontWeight: 700 }}>Max Meeting Cap per Day</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>Warn when calls exceed daily budget</div>
+                </div>
+                <div className="seg">
+                  {[2.5, 3.5, 5].map((hrs) => (
+                    <button
+                      key={hrs}
+                      className={guardrails.maxMeetingHours === hrs ? 'active' : ''}
+                      onClick={() => onUpdateGuardrails({ ...guardrails, maxMeetingHours: hrs })}
+                    >
+                      {hrs}h
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="provider-card">
+                <div>
+                  <div style={{ fontWeight: 700 }}>Protected Deep Work Minimum</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>Shielded automatically from Propose Times</div>
+                </div>
+                <div className="seg">
+                  {[1, 2, 3].map((hrs) => (
+                    <button
+                      key={hrs}
+                      className={guardrails.minDeepWorkHours === hrs ? 'active' : ''}
+                      onClick={() => onUpdateGuardrails({ ...guardrails, minDeepWorkHours: hrs })}
+                    >
+                      {hrs}h/day
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="provider-card">
+                <div>
+                  <div style={{ fontWeight: 700 }}>Friday Afternoon Meeting Cutoff</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>Block late-Friday scheduling</div>
+                </div>
+                <div className="seg">
+                  {[
+                    { label: 'Off', val: null },
+                    { label: '3 PM', val: 15 },
+                    { label: '4 PM', val: 16 },
+                  ].map((opt) => (
+                    <button
+                      key={opt.label}
+                      className={guardrails.fridayCutoffHour === opt.val ? 'active' : ''}
+                      onClick={() => onUpdateGuardrails({ ...guardrails, fridayCutoffHour: opt.val })}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </>
           )}
@@ -331,6 +437,18 @@ export function SettingsModal({
                       </button>
                     ))}
                   </div>
+                </div>
+              </div>
+
+              <div className="provider-card">
+                <div>
+                  <div style={{ fontWeight: 700 }}>Keyboard Muscle Memory</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-secondary)' }}>Zero relearning when switching from Google / Notion / Fantastical</div>
+                </div>
+                <div className="seg">
+                  <button className={shortcutPreset === 'diurn' ? 'active' : ''} onClick={() => onSelectShortcutPreset('diurn')}>Diurn</button>
+                  <button className={shortcutPreset === 'google_notion' ? 'active' : ''} onClick={() => onSelectShortcutPreset('google_notion')}>Google / Notion</button>
+                  <button className={shortcutPreset === 'fantastical_apple' ? 'active' : ''} onClick={() => onSelectShortcutPreset('fantastical_apple')}>Apple / Fantastical</button>
                 </div>
               </div>
 

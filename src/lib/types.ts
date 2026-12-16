@@ -127,3 +127,41 @@ export interface AiConfigState {
   model: string;
   apiKeySet: boolean;
 }
+
+export type ShortcutPreset = 'diurn' | 'google_notion' | 'fantastical_apple';
+
+export interface GuardrailConfig {
+  enabled: boolean;
+  maxMeetingHours: number;
+  minDeepWorkHours: number;
+  fridayCutoffHour: number | null;
+}
+
+export interface GuardrailEvaluation {
+  status: 'ok' | 'warning' | 'breach';
+  meetingHours: number;
+  focusHours: number;
+  messages: string[];
+}
+
+export interface ParsedBookingPreview {
+  kind: 'flight' | 'hotel' | 'train' | 'restaurant';
+  emoji: string;
+  title: string;
+  confirmationCode?: string;
+  dayOffset: number;
+  startHour: number;
+  durationHours: number;
+  location?: string;
+  notes: string;
+}
+
+export interface ImportPreviewSummary {
+  sourceLabel: string;
+  format: 'ics' | 'csv';
+  totalDetected: number;
+  newEvents: CalendarEvent[];
+  newTasks: TaskRecord[];
+  duplicatesSkipped: number;
+  recurringCount: number;
+}

@@ -794,3 +794,39 @@ kbd {
 .shortcut-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-hairline); font-size: 12px; }
 .conflict-diff { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .conflict-pane { padding: 14px; border-radius: 12px; border: 1.5px solid var(--border-subtle); background: var(--bg-surface); display: flex; flex-direction: column; gap: 8px; }
+.dropzone {
+  border: 1.5px dashed var(--border-subtle);
+  border-radius: 14px;
+  padding: 20px 16px;
+  text-align: center;
+  background: var(--bg-surface);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color var(--motion-fast), background var(--motion-fast);
+}
+.dropzone:hover, .dropzone.active {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-tint);
+}
+.guardrail-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-start;
+  background: rgba(16, 185, 129, 0.14);
+  color: var(--status-success);
+}
+.guardrail-pill.warn {
+  background: var(--status-warn-bg);
+  color: var(--status-warn);
+}
+.guardrail-pill.breach {
+  background: rgba(244, 63, 94, 0.16);
+  color: var(--status-danger);
+}

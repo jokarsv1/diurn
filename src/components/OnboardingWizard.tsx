@@ -1,17 +1,20 @@
 import { useMemo, useState } from 'react';
 import { parseNlpLocal } from '../lib/ipc';
-import type { AccentVibe, ProviderConnection, ThemeMode } from '../lib/types';
+import type { AccentVibe, ProviderConnection, ShortcutPreset, ThemeMode } from '../lib/types';
 
 interface OnboardingWizardProps {
   theme: ThemeMode;
   vibe: AccentVibe;
+  shortcutPreset: ShortcutPreset;
   providers: ProviderConnection[];
   mirroringEnabled: boolean;
   onChangeTheme: (t: ThemeMode) => void;
   onChangeVibe: (v: AccentVibe) => void;
+  onSelectShortcutPreset: (p: ShortcutPreset) => void;
   onToggleProvider: (id: ProviderConnection['id']) => void;
   onSaveByoClientId: (id: ProviderConnection['id'], clientId: string) => void;
   onToggleMirroring: (enabled: boolean) => void;
+  onOpenImportSwitch: () => void;
   onCreateFirstEvent: (phrase: string) => void;
   onComplete: () => void;
 }
@@ -32,13 +35,16 @@ const NLP_PRESETS = [
 export function OnboardingWizard({
   theme,
   vibe,
+  shortcutPreset,
   providers,
   mirroringEnabled,
   onChangeTheme,
   onChangeVibe,
+  onSelectShortcutPreset,
   onToggleProvider,
   onSaveByoClientId,
   onToggleMirroring,
+  onOpenImportSwitch,
   onCreateFirstEvent,
   onComplete,
 }: OnboardingWizardProps) {
@@ -251,6 +257,36 @@ export function OnboardingWizard({
                   onChange={(e) => onToggleMirroring(e.target.checked)}
                 />
               </label>
+
+              <div className="provider-card" style={{ padding: '10px 14px' }}>
+                <div>
+                  <div style={{ fontWeight: 700, fontSize: 12 }}>
+                    ⌨️ Switching from another app? Keep your shortcuts
+                  </div>
+                  <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+                    {([
+                      { id: 'diurn', label: 'Diurn (N, D/W/M)' },
+                      { id: 'google_notion', label: 'Google / Notion (C, 1-4)' },
+                      { id: 'fantastical_apple', label: 'Fantastical / Apple' },
+                    ] as Array<{ id: ShortcutPreset; label: string }>).map((k) => (
+                      <button
+                        key={k.id}
+                        className={`chip chip-btn ${shortcutPreset === k.id ? 'blue' : ''}`}
+                        onClick={() => onSelectShortcutPreset(k.id)}
+                      >
+                        {k.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button
+                  className="btn btn-outline"
+                  style={{ flexShrink: 0 }}
+                  onClick={onOpenImportSwitch}
+                >
+                  📥 Import .ics / .csv
+                </button>
+              </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <button className="btn btn-outline" onClick={() => setStep(1)}>

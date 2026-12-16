@@ -132,4 +132,53 @@ describe('Diurn Desktop UI, Onboarding & QA Edge Cases', () => {
     fireEvent.click(statusBtn);
     expect(screen.getByText(/Offline · 0 queued locally/i)).toBeInTheDocument();
   });
+
+  it('imports Fantastical .ics with dry-run dedupe preview, supports Undo Import, and activates Google/Notion keymap', () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: /Import/i }));
+    expect(screen.getByRole('dialog', { name: 'Import and Switch to Diurn' })).toBeInTheDocument();
+
+    // Activate Google / Notion muscle-memory keymap
+    fireEvent.click(screen.getByText('Google Calendar'));
+    fireEvent.click(screen.getByText(/Use Google\/Notion/i));
+
+    // Try Sample Google/Fantastical ICS export -> dry-run preview -> commit -> Undo Import
+    fireEvent.click(screen.getByText(/Try Sample Google Calendar Export/i));
+    expect(screen.getByText(/\+2 New Event\(s\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/1 Recurring Series/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByText(/Import 2 Item\(s\) Now/i));
+
+    expect(screen.getAllByText(/Weekly Founder Sync \(Imported\)/i).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByText('Undo Import'));
+    expect(screen.queryByText(/Weekly Founder Sync \(Imported\)/i)).not.toBeInTheDocument();
+
+    // Verify Google/Notion keymap: pressing '3' switches to Month view
+    fireEvent.keyDown(window, { key: '3' });
+    expect(screen.getByRole('tab', { name: 'Month' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('evaluates Focus Guardrails inside Today Energy card and lets users tune rules in Settings', () => {
+    render(<App />);
+    const guardrailPill = screen.getByText(/Guardrails OK/i);
+    expect(guardrailPill).toBeInTheDocument();
+
+    fireEvent.click(guardrailPill);
+    expect(screen.getByRole('tab', { name: 'Guardrails' })).toHaveAttribute('aria-selected', 'true');
+    // Lower daily meeting cap to 2.5h -> today already has 2.5h calls, test toggling 3 PM Friday cutoff
+    fireEvent.click(screen.getByRole('button', { name: '3 PM' }));
+    expect(screen.getByText(/Guardrails updated/i)).toBeInTheDocument();
+  });
+
+  it('parses pasted flight booking confirmations 100% offline in the Magic NLP Bar with zero Gmail API', () => {
+    render(<App />);
+    const input = screen.getByLabelText('Natural language event input');
+    fireEvent.change(input, {
+      target: { value: 'IndiGo Flight 6E 214 BLR -> DEL tomorrow 7:30am PNR: XK92PQ' },
+    });
+    expect(screen.getByText(/Itinerary: Flight 6E214 BLR → DEL/i)).toBeInTheDocument();
+    expect(screen.getByText(/PNR: XK92PQ/i)).toBeInTheDocument();
+
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(screen.getAllByText(/Flight 6E214 BLR → DEL/i).length).toBeGreaterThan(0);
+  });
 });
